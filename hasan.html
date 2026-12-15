@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpine Ascents | Mountain Exploration</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root{
+ --bg:#f5f6f8;
+ --white:#ffffff;
+ --dark:#20242b;
+ --muted:#737b86;
+ --line:#e4e7eb;
+ --accent:#343c49;
+ --soft:#edf0f4;
+ --shadow:0 15px 40px rgba(25,35,50,.09);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+
+body{
+ background:var(--bg);
+ color:var(--dark);
+ font-family:Arial,Helvetica,sans-serif;
+ overflow-x:hidden;
+ opacity:0;
+ transition:opacity .5s ease;
+}
+
+body.page-ready{opacity:1}
+
+a{text-decoration:none;color:inherit}
+section{padding:90px 0;scroll-margin-top:75px}
+
+/* TOP LOADING BAR */
+#topProgress{
+ position:fixed;
+ top:0;
+ left:0;
+ width:0%;
+ height:4px;
+ background:#343c49;
+ z-index:2000;
+ transition:width .15s ease;
+}
+
+/* WEBSITE LOADING SCREEN */
+#pageLoader{
+ position:fixed;
+ inset:0;
+ background:#f5f6f8;
+ z-index:3000;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-direction:column;
+ transition:opacity .6s ease,visibility .6s ease;
+}
+
+#pageLoader.hide{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+}
+
+.loader-icon{
+ width:85px;
+ height:85px;
+ border:5px solid #e0e3e8;
+ border-top:5px solid #343c49;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ animation:loaderSpin 1.2s linear infinite;
+ margin-bottom:22px;
+}
+
+.loader-icon i{
+ font-size:30px;
+ color:#343c49;
+ animation:loaderReverse 1.2s linear infinite;
+}
+
+@keyframes loaderSpin{
+ to{transform:rotate(360deg)}
+}
+
+@keyframes loaderReverse{
+ to{transform:rotate(-360deg)}
+}
+
+.loader-title{
+ font-size:23px;
+ font-weight:900;
+ letter-spacing:2px;
+}
+
+.loader-subtitle{
+ color:#737b86;
+ font-size:13px;
+ margin-top:8px;
+}
+
+.loader-line{
+ width:180px;
+ height:5px;
+ background:#e4e7eb;
+ border-radius:20px;
+ overflow:hidden;
+ margin-top:20px;
+}
+
+.loader-line span{
+ display:block;
+ height:100%;
+ width:35%;
+ background:#343c49;
+ border-radius:20px;
+ animation:loadingMove 1.3s ease-in-out infinite;
+}
+
+@keyframes loadingMove{
+ 0%{transform:translateX(-100%)}
+ 100%{transform:translateX(350%)}
+}
+
+/* NAVBAR */
+.navbar{
+ background:rgba(255,255,255,.94);
+ backdrop-filter:blur(15px);
+ border-bottom:1px solid var(--line);
+ padding:14px 0;
+}
+
+.navbar-brand{
+ font-size:22px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+
+.brand-mark{
+ display:inline-grid;
+ place-items:center;
+ width:38px;
+ height:38px;
+ border-radius:12px;
+ background:var(--dark);
+ color:white;
+ margin-right:8px;
+}
+
+.nav-link{
+ font-weight:700;
+ color:#4d5561!important;
+ margin:0 5px;
+ transition:.3s;
+}
+
+.nav-link:hover,.nav-link.active{color:#111!important}
+
+.visitor{
+ font-size:12px;
+ background:var(--soft);
+ padding:9px 13px;
+ border-radius:30px;
+ font-weight:700;
+ white-space:nowrap;
+}
+
+.navbar-toggler{
+ border:1px solid var(--line);
+ padding:8px 12px;
+}
+
+/* LIVE TIME WIDGET */
+.time-widget{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ background:var(--soft);
+ padding:8px 12px;
+ border-radius:12px;
+ margin-left:12px;
+ font-size:12px;
+ font-weight:700;
+}
+
+.time-widget i{font-size:17px}
+
+#navClock{
+ font-size:14px;
+ font-weight:900;
+}
+
+#navDate{
+ color:var(--muted);
+ font-size:10px;
+ margin-top:2px;
+}
+
+/* HERO */
+.hero{
+ min-height:88vh;
+ position:relative;
+ display:flex;
+ align-items:center;
+ color:white;
+ overflow:hidden;
+ background:#222;
+}
+
+.hero video{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
+.hero::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:
+ linear-gradient(90deg,rgba(10,14,20,.78),rgba(10,14,20,.25)),
+ linear-gradient(0deg,rgba(10,14,20,.55),transparent 55%);
+}
+
+.hero-content{
+ position:relative;
+ z-index:2;
+ max-width:780px;
+ padding:100px 0;
+}
+
+.eyebrow{
+ display:inline-block;
+ border:1px solid rgba(255,255,255,.4);
+ padding:9px 15px;
+ border-radius:30px;
+ font-size:12px;
+ letter-spacing:2px;
+ text-transform:uppercase;
+ margin-bottom:22px;
+}
+
+.hero h1{
+ font-size:clamp(42px,7vw,82px);
+ font-weight:900;
+ line-height:1.03;
+}
+
+.hero p{
+ font-size:18px;
+ color:#e1e5e9;
+ max-width:650px;
+ line-height:1.8;
+ margin:25px 0;
+}
+
+.btn-main{
+ background:white;
+ color:#20242b;
+ border:0;
+ border-radius:8px;
+ padding:14px 23px;
+ font-weight:800;
+ transition:.3s;
+ display:inline-block;
+}
+
+.btn-main:hover{
+ background:#dfe4ea;
+ transform:translateY(-3px);
+ color:#111;
+}
+
+.btn-outline-light{
+ border-radius:8px;
+ padding:13px 22px;
+ font-weight:700;
+}
+
+/* GENERAL SECTIONS */
+.section-label{
+ color:#777f8b;
+ text-transform:uppercase;
+ letter-spacing:3px;
+ font-size:12px;
+ font-weight:800;
+}
+
+.section-title{
+ font-size:clamp(30px,4vw,48px);
+ font-weight:900;
+ margin:12px 0;
+}
+
+.section-desc{
+ color:var(--muted);
+ line-height:1.8;
+ max-width:720px;
+}
+
+.feature-card,.info-card,.mountain-card,.media-card,.club-card{
+ background:white;
+ border:1px solid var(--line);
+ border-radius:17px;
+ overflow:hidden;
+ box-shadow:var(--shadow);
+ transition:.35s;
+ height:100%;
+}
+
+.feature-card:hover,.info-card:hover,.mountain-card:hover,.media-card:hover,.club-card:hover{
+ transform:translateY(-7px);
+}
+
+.feature-card{padding:28px}
+
+.feature-icon{
+ width:52px;
+ height:52px;
+ display:grid;
+ place-items:center;
+ background:var(--soft);
+ border-radius:14px;
+ font-size:22px;
+ margin-bottom:18px;
+}
+
+.feature-card p,.info-card p{
+ color:var(--muted);
+ line-height:1.7;
+}
+
+.mountain-card img,.media-card img{
+ width:100%;
+ height:225px;
+ object-fit:cover;
+ display:block;
+}
+
+.card-body-custom{padding:22px}
+
+.tag{
+ display:inline-block;
+ background:#edf0f4;
+ color:#404956;
+ padding:6px 10px;
+ border-radius:30px;
+ font-size:11px;
+ font-weight:800;
+}
+
+.info-card{padding:25px}
+.info-card h4{font-weight:800;margin-bottom:12px}
+
+.stat{
+ background:#252a32;
+ color:white;
+ border-radius:16px;
+ padding:25px;
+ text-align:center;
+ height:100%;
+}
+
+.stat h2{font-size:38px;font-weight:900}
+.stat p{color:#c5cbd3;margin:0}
+
+/* MAP */
+#mountainMap{
+ height:520px;
+ width:100%;
+ border-radius:16px;
+ border:1px solid var(--line);
+ z-index:1;
+}
+
+.map-wrap{
+ background:white;
+ padding:14px;
+ border-radius:20px;
+ box-shadow:var(--shadow);
+ position:relative;
+}
+
+.map-search{
+ border:1px solid var(--line);
+ border-radius:8px;
+ padding:12px;
+ width:100%;
+ outline:none;
+}
+
+.map-search:focus,.form-control:focus{
+ border-color:#343c49;
+ box-shadow:0 0 0 3px rgba(52,60,73,.1);
+}
+
+.mountain-list{
+ max-height:470px;
+ overflow-y:auto;
+ background:white;
+ border:1px solid var(--line);
+ border-radius:13px;
+}
+
+.mountain-item{
+ padding:13px 15px;
+ border-bottom:1px solid var(--line);
+ cursor:pointer;
+ transition:.2s;
+}
+
+.mountain-item:hover{
+ background:#edf0f4;
+ padding-left:20px;
+}
+
+.mountain-item strong{display:block}
+.mountain-item small{color:var(--muted)}
+
+.map-loading{
+ position:absolute;
+ inset:14px;
+ z-index:500;
+ background:rgba(255,255,255,.91);
+ border-radius:16px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ transition:opacity .4s ease,visibility .4s ease;
+}
+
+.map-loading.done{
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+}
+
+.map-loader{
+ width:42px;
+ height:42px;
+ border:4px solid #e4e7eb;
+ border-top-color:#343c49;
+ border-radius:50%;
+ animation:loaderSpin .8s linear infinite;
+ margin-bottom:12px;
+}
+
+/* GALLERY */
+.gallery-filter button{
+ border:1px solid var(--line);
+ background:white;
+ padding:9px 15px;
+ border-radius:30px;
+ margin:4px;
+ font-weight:700;
+ transition:.25s;
+}
+
+.gallery-filter button.active,.gallery-filter button:hover{
+ background:var(--dark);
+ color:white;
+}
+
+.video-frame{
+ width:100%;
+ aspect-ratio:16/9;
+ border:0;
+ border-radius:14px;
+ background:#171a20;
+}
+
+/* TIMELINE */
+.timeline{
+ border-left:2px solid #cbd1d9;
+ margin-left:10px;
+ padding-left:25px;
+}
+
+.timeline-item{position:relative;margin-bottom:28px}
+
+.timeline-item:before{
+ content:"";
+ position:absolute;
+ left:-33px;
+ top:4px;
+ width:14px;
+ height:14px;
+ border-radius:50%;
+ background:#303844;
+ border:3px solid white;
+}
+
+/* FAQ */
+.faq-item{
+ border:1px solid var(--line);
+ background:white;
+ border-radius:12px;
+ padding:18px;
+ margin-bottom:12px;
+}
+
+.faq-item summary{font-weight:800;cursor:pointer}
+.faq-item p{color:var(--muted);margin:12px 0 0;line-height:1.7}
+
+/* CONTACT */
+.contact-box{
+ background:#242a33;
+ color:white;
+ border-radius:20px;
+ padding:35px;
+}
+
+.form-control{
+ border:1px solid var(--line);
+ padding:13px;
+ border-radius:8px;
+}
+
+/* FOOTER */
+footer{
+ background:#20242b;
+ color:#dce0e5;
+ padding:55px 0 30px;
+}
+
+footer a{color:#c5cbd3}
+footer a:hover{color:white}
+
+/* BOTTOM TICKER */
+.bottom-ticker{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ z-index:999;
+ background:#20242b;
+ color:white;
+ display:flex;
+ align-items:center;
+ min-height:42px;
+ border-top:1px solid #454b55;
+ font-size:12px;
+}
+
+.ticker-label{
+ background:white;
+ color:#20242b;
+ font-weight:900;
+ padding:13px 15px;
+ white-space:nowrap;
+}
+
+.ticker-track{
+ overflow:hidden;
+ white-space:nowrap;
+ flex:1;
+}
+
+.ticker-text{
+ display:inline-block;
+ padding-left:100%;
+ animation:ticker 35s linear infinite;
+}
+
+@keyframes ticker{
+ to{transform:translateX(-100%)}
+}
+
+/* AI GUIDE */
+.ai-button{
+ position:fixed;
+ right:24px;
+ bottom:66px;
+ z-index:1001;
+ width:62px;
+ height:62px;
+ border:0;
+ border-radius:50%;
+ background:#252b35;
+ color:white;
+ font-size:23px;
+ box-shadow:0 8px 25px rgba(0,0,0,.25);
+ transition:.3s;
+}
+
+.ai-button:hover{
+ transform:scale(1.08);
+ background:#424d5c;
+}
+
+.ai-panel{
+ position:fixed;
+ right:24px;
+ bottom:140px;
+ width:min(370px,calc(100% - 35px));
+ background:white;
+ border:1px solid var(--line);
+ border-radius:17px;
+ box-shadow:0 20px 60px rgba(0,0,0,.22);
+ z-index:1002;
+ overflow:hidden;
+ display:none;
+}
+
+.ai-panel.show{
+ display:block;
+ animation:pop .25s ease;
+}
+
+@keyframes pop{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.ai-head{
+ background:#252b35;
+ color:white;
+ padding:17px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.ai-head button{
+ background:none;
+ color:white;
+ border:0;
+ font-size:20px;
+}
+
+.ai-messages{
+ height:290px;
+ overflow-y:auto;
+ padding:15px;
+ background:#f7f8fa;
+}
+
+.ai-msg{
+ padding:11px 13px;
+ border-radius:12px;
+ margin-bottom:10px;
+ max-width:90%;
+ font-size:13px;
+ line-height:1.6;
+}
+
+.ai-msg.bot{
+ background:white;
+ border:1px solid var(--line);
+}
+
+.ai-msg.user{
+ background:#29313d;
+ color:white;
+ margin-left:auto;
+}
+
+.ai-input-row{
+ display:flex;
+ padding:12px;
+ gap:8px;
+}
+
+.ai-input-row input{
+ flex:1;
+ min-width:0;
+ border:1px solid var(--line);
+ border-radius:8px;
+ padding:10px;
+}
+
+.ai-input-row button{
+ border:0;
+ background:#252b35;
+ color:white;
+ border-radius:8px;
+ padding:0 15px;
+}
+
+/* BACK TO TOP */
+#backToTop{
+ position:fixed;
+ right:25px;
+ bottom:140px;
+ z-index:998;
+ width:43px;
+ height:43px;
+ border:0;
+ border-radius:12px;
+ background:#252b35;
+ color:white;
+ font-size:17px;
+ opacity:0;
+ visibility:hidden;
+ transform:translateY(12px);
+ transition:.3s;
+ box-shadow:0 5px 20px rgba(0,0,0,.2);
+}
+
+#backToTop.show{
+ opacity:1;
+ visibility:visible;
+ transform:translateY(0);
+}
+
+/* REVEAL ANIMATION */
+.reveal{
+ opacity:0;
+ transform:translateY(25px);
+ transition:all .7s ease;
+}
+
+.reveal.visible{
+ opacity:1;
+ transform:translateY(0);
+}
+
+/* EXTRA CONTENT */
+.equipment-card{
+ padding:24px;
+ border:1px solid var(--line);
+ background:white;
+ border-radius:16px;
+ height:100%;
+ box-shadow:var(--shadow);
+ transition:.3s;
+}
+
+.equipment-card:hover{transform:translateY(-5px)}
+.equipment-card i{font-size:28px;margin-bottom:15px}
+.equipment-card p{color:var(--muted);line-height:1.7}
+
+.highlight-box{
+ background:#edf0f4;
+ border-radius:16px;
+ padding:25px;
+ border-left:5px solid #343c49;
+}
+
+@media(max-width:991px){
+ .time-widget{margin:12px 0 0 0;width:max-content}
+}
+
+@media(max-width:768px){
+ section{padding:65px 0}
+ .hero{min-height:78vh}
+ .hero-content{padding:75px 12px}
+ #mountainMap{height:400px}
+ .visitor{display:none}
+ .bottom-ticker{font-size:10px}
+ .ticker-label{padding:13px 8px}
+ .time-widget{margin-left:0}
+ #backToTop{bottom:115px;right:18px}
+ .ai-button{right:18px;bottom:58px}
+ .ai-panel{right:12px;bottom:125px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;
+  animation-duration:.01ms!important;
+  transition-duration:.01ms!important;
+ }
+
+ /* ================================
+   PREMIUM ANIMATIONS
+================================ */
+
+/* Page Loading Screen */
+#pageLoader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity .7s ease, visibility .7s ease;
+}
+
+#pageLoader.hide {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.loader-icon {
+    font-size: 55px;
+    color: var(--dark);
+    animation: mountainPulse 1.2s infinite alternate;
+}
+
+.loader-line {
+    width: 170px;
+    height: 5px;
+    background: var(--line);
+    border-radius: 20px;
+    margin-top: 22px;
+    overflow: hidden;
+}
+
+.loader-line span {
+    display: block;
+    height: 100%;
+    width: 40%;
+    background: var(--dark);
+    border-radius: 20px;
+    animation: loadingMove 1.2s infinite ease-in-out;
+}
+
+@keyframes mountainPulse {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(-12px) scale(1.12); }
+}
+
+@keyframes loadingMove {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(260%); }
+}
+
+/* Smooth Page Entrance */
+body {
+    animation: pageEntrance 1s ease;
+}
+
+@keyframes pageEntrance {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Scroll Reveal */
+.reveal {
+    opacity: 0;
+    transform: translateY(45px);
+    transition: opacity .8s ease, transform .8s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Cards 3D Hover */
+.feature-card,
+.info-card,
+.mountain-card,
+.media-card,
+.club-card,
+.stat {
+    transition: transform .4s ease, box-shadow .4s ease;
+    transform-style: preserve-3d;
+}
+
+.feature-card:hover,
+.info-card:hover,
+.mountain-card:hover,
+.media-card:hover,
+.club-card:hover,
+.stat:hover {
+    transform: translateY(-9px) perspective(900px) rotateX(2deg);
+    box-shadow: 0 22px 45px rgba(25,35,50,.16);
+}
+
+/* Image Zoom */
+.mountain-card img,
+.media-card img {
+    transition: transform .7s ease;
+}
+
+.mountain-card:hover img,
+.media-card:hover img {
+    transform: scale(1.07);
+}
+
+/* Button Animation */
+button,
+.btn,
+.btn-main {
+    transition: all .3s ease;
+}
+
+.btn:hover,
+.btn-main:hover {
+    transform: translateY(-3px);
+}
+
+/* Navbar Link Animation */
+.nav-link {
+    position: relative;
+}
+
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    width: 0;
+    height: 2px;
+    background: var(--dark);
+    transition: width .3s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+    width: 100%;
+}
+
+/* Hero Text Animation */
+.hero-content .eyebrow {
+    animation: slideFromLeft 1s ease both;
+}
+
+.hero-content h1 {
+    animation: slideFromLeft 1.2s ease both;
+}
+
+.hero-content p {
+    animation: slideFromLeft 1.4s ease both;
+}
+
+.hero-content .btn-main,
+.hero-content .btn-outline-light {
+    animation: slideFromLeft 1.6s ease both;
+}
+
+@keyframes slideFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-45px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Statistics Animation */
+.stat h2 {
+    transition: transform .4s ease;
+}
+
+.stat:hover h2 {
+    transform: scale(1.12);
+}
+
+/* Gallery Animation */
+.gallery-item {
+    transition: opacity .4s ease, transform .4s ease;
+}
+
+.gallery-item:hover {
+    transform: translateY(-6px);
+}
+
+/* AI Panel Animation */
+.ai-panel.show {
+    animation: aiPop .35s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes aiPop {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(.94);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Floating AI Button */
+.ai-button {
+    animation: aiFloat 3s ease-in-out infinite;
+}
+
+@keyframes aiFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+
+/* Back To Top */
+#backToTop {
+    position: fixed;
+    right: 25px;
+    bottom: 140px;
+    width: 45px;
+    height: 45px;
+    border: none;
+    border-radius: 50%;
+    background: var(--dark);
+    color: white;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+    transition: .35s;
+    box-shadow: var(--shadow);
+}
+
+#backToTop.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* Animated Ticker */
+.ticker-text {
+    will-change: transform;
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP PROGRESS BAR -->
+<div id="topProgress"></div>
+
+<!-- LOADING SCREEN -->
+<div id="pageLoader">
+ <div class="loader-icon">
+  <i class="fa-solid fa-mountain-sun"></i>
+ </div>
+ <div class="loader-title">ALPINE ASCENTS</div>
+ <div class="loader-subtitle">Preparing your mountain experience...</div>
+ <div class="loader-line"><span></span></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top">
+<div class="container">
+
+<a class="navbar-brand" href="#home">
+<span class="brand-mark"><i class="fa-solid fa-mountain-sun"></i></span>
+ALPINE ASCENTS
+</a>
+
+<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Open navigation">
+<i class="fa-solid fa-bars"></i>
+</button>
+
+<div class="collapse navbar-collapse" id="mainNav">
+
+<ul class="navbar-nav ms-auto align-items-lg-center">
+<li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+<li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+<li class="nav-item"><a class="nav-link" href="#knowledge">Knowledge</a></li>
+<li class="nav-item"><a class="nav-link" href="#mountains">Mountains</a></li>
+<li class="nav-item"><a class="nav-link" href="#map">Interactive Map</a></li>
+<li class="nav-item"><a class="nav-link" href="#gallery">Gallery</a></li>
+<li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+</ul>
+
+<div class="visitor ms-lg-3 mt-3 mt-lg-0">
+<i class="fa-solid fa-eye"></i>
+Visitors: <span id="visitorCount">1</span>
+</div>
+
+<!-- LIVE DATE AND TIME -->
+<div class="time-widget">
+<i class="fa-regular fa-clock"></i>
+<div>
+<div id="navClock">00:00:00</div>
+<div id="navDate">Loading date...</div>
+</div>
+</div>
+
+</div>
+</div>
+</nav>
+
+<!-- HOME HERO -->
+<header class="hero" id="home">
+
+<video autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1800">
+<source src="https://videos.pexels.com/video-files/3129671/3129671-hd_1920_1080_30fps.mp4" type="video/mp4">
+</video>
+
+<div class="container">
+<div class="hero-content">
+
+<div class="eyebrow">
+<i class="fa-solid fa-compass"></i>
+Explore • Discover • Climb
+</div>
+
+<h1>Beyond The<br>Mountain Peaks.</h1>
+
+<p>
+Discover the world's greatest mountains, explore mountaineering knowledge,
+and learn about the spirit of adventure with Alpine Ascents.
+</p>
+
+<a href="#mountains" class="btn-main me-2">
+Explore Mountains <i class="fa-solid fa-arrow-right ms-2"></i>
+</a>
+
+<a href="#about" class="btn btn-outline-light">Discover More</a>
+
+</div>
+</div>
+</header>
+
+<!-- INTRO -->
+<section id="about">
+<div class="container">
+<div class="row align-items-center g-5">
+
+<div class="col-lg-6 reveal">
+<div class="section-label">Welcome to Alpine Ascents</div>
+<h2 class="section-title">A World Above The Ordinary.</h2>
+
+<p class="section-desc">
+Mountaineering is the art and sport of climbing mountains. It combines
+physical preparation, technical knowledge, teamwork, planning, and respect for nature.
+</p>
+
+<p class="section-desc mt-3">
+Alpine Ascents is an educational mountain exploration website. It introduces
+famous peaks, climbing styles, safety, equipment, mountain history, and exploration destinations.
+</p>
+
+<a href="#knowledge" class="btn btn-dark mt-3 px-4 py-3">Learn Mountaineering</a>
+</div>
+
+<div class="col-lg-6 reveal">
+<img class="img-fluid rounded-4 shadow"
+alt="Snowy mountain landscape"
+src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000">
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- STATS -->
+<section class="pt-0">
+<div class="container">
+<div class="row g-3">
+
+<div class="col-6 col-lg-3">
+<div class="stat"><h2>8,849m</h2><p>Mount Everest</p></div>
+</div>
+
+<div class="col-6 col-lg-3">
+<div class="stat"><h2>8,611m</h2><p>K2 Mountain</p></div>
+</div>
+
+<div class="col-6 col-lg-3">
+<div class="stat"><h2>14</h2><p>Eight-Thousanders</p></div>
+</div>
+
+<div class="col-6 col-lg-3">
+<div class="stat"><h2>29</h2><p>Map Locations</p></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- OBJECTIVES -->
+<section class="bg-white" id="objectives">
+<div class="container">
+
+<div class="text-center mb-5 reveal">
+<div class="section-label">Our Objectives</div>
+<h2 class="section-title">What You Can Discover</h2>
+<p class="section-desc mx-auto">
+Explore the knowledge and resources that make mountain exploration easier to understand.
+</p>
+</div>
+
+<div class="row g-4">
+
+<div class="col-md-4 reveal">
+<div class="feature-card">
+<div class="feature-icon"><i class="fa-solid fa-book-open"></i></div>
+<h4>Mountain Education</h4>
+<p>Learn mountain history, geography, records, climbing styles, and essential terminology.</p>
+</div>
+</div>
+
+<div class="col-md-4 reveal">
+<div class="feature-card">
+<div class="feature-icon"><i class="fa-solid fa-person-hiking"></i></div>
+<h4>Climbing Knowledge</h4>
+<p>Understand equipment, preparation, navigation, sheltering, and responsible outdoor practices.</p>
+</div>
+</div>
+
+<div class="col-md-4 reveal">
+<div class="feature-card">
+<div class="feature-icon"><i class="fa-solid fa-earth-americas"></i></div>
+<h4>Explore the World</h4>
+<p>Discover mountain ranges and famous peaks using our interactive mountain atlas.</p>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- KNOWLEDGE -->
+<section id="knowledge">
+<div class="container">
+
+<div class="section-label">Mountaineering Knowledge</div>
+<h2 class="section-title">Learn The Essentials.</h2>
+<p class="section-desc mb-5">A beginner-friendly introduction to important mountaineering subjects.</p>
+
+<div class="row g-4">
+
+<div class="col-md-6 col-lg-4">
+<div class="info-card">
+<h4><i class="fa-solid fa-landmark me-2"></i>History</h4>
+<p>Mountaineering developed from exploration and scientific journeys into a recognized outdoor sport. The Alps played a major role in its early organized history.</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<div class="info-card">
+<h4><i class="fa-solid fa-mountain me-2"></i>Types & Styles</h4>
+<p>Common styles include hiking, trekking, alpine climbing, rock climbing, ice climbing, and expedition mountaineering.</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<div class="info-card">
+<h4><i class="fa-solid fa-route me-2"></i>Techniques</h4>
+<p>Mountaineering education includes route planning, navigation, teamwork, weather awareness, and learning from qualified instructors.</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<div class="info-card">
+<h4><i class="fa-solid fa-tent me-2"></i>Sheltering</h4>
+<p>Mountain shelter can include established huts, campsites, and suitable weather-resistant tents. Always follow local regulations.</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<div class="info-card">
+<h4><i class="fa-solid fa-triangle-exclamation me-2"></i>Mountain Hazards</h4>
+<p>Weather changes, altitude, falling rocks, snow conditions, and difficult terrain require careful planning and expert guidance.</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<div class="info-card">
+<h4><i class="fa-solid fa-shield-heart me-2"></i>Safety Guidelines</h4>
+<p>Check forecasts, use suitable equipment, travel with trained people, respect closures, and turn back when conditions are unsafe.</p>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- EXTRA EQUIPMENT SECTION -->
+<section class="bg-white" id="equipment">
+<div class="container">
+
+<div class="section-label">Mountain Preparation</div>
+<h2 class="section-title">Mountaineering Equipment</h2>
+<p class="section-desc mb-5">
+An introduction to common equipment used in mountain activities.
+Actual equipment choices depend on the location, weather, activity and expert advice.
+</p>
+
+<div class="row g-4">
+
+<div class="col-md-6 col-lg-3">
+<div class="equipment-card">
+<i class="fa-solid fa-helmet-safety"></i>
+<h5 class="fw-bold">Safety Helmet</h5>
+<p>Protective headwear is used in suitable climbing environments.</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-3">
+<div class="equipment-card">
+<i class="fa-solid fa-shirt"></i>
+<h5 class="fw-bold">Warm Clothing</h5>
+<p>Layered clothing helps people adapt to changing mountain temperatures.</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-3">
+<div class="equipment-card">
+<i class="fa-solid fa-bag-shopping"></i>
+<h5 class="fw-bold">Backpack</h5>
+<p>A suitable backpack helps carry personal supplies and essential items.</p>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-3">
+<div class="equipment-card">
+<i class="fa-solid fa-boot"></i>
+<h5 class="fw-bold">Mountain Footwear</h5>
+<p>Proper footwear supports comfort and stability on appropriate terrain.</p>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- MOUNTAINS -->
+<section id="mountains">
+<div class="container">
+
+<div class="text-center mb-5">
+<div class="section-label">Famous Destinations</div>
+<h2 class="section-title">Mountains of the World</h2>
+<p class="section-desc mx-auto">
+Explore iconic mountains and beautiful landscapes from around the globe.
+</p>
+</div>
+
+<div class="row g-4" id="mountainCards"></div>
+
+</div>
+</section>
+
+<!-- INTERACTIVE MAP -->
+<section id="map">
+<div class="container">
+
+<div class="section-label">Explore the Atlas</div>
+<h2 class="section-title">Interactive Mountain Map</h2>
+
+<p class="section-desc mb-4">
+Search a mountain or select a location from the list. Click any marker to explore its details.
+</p>
+
+<div class="row g-4">
+
+<div class="col-lg-4">
+
+<input id="mapSearch" class="map-search mb-3" placeholder="Search mountain...">
+
+<div class="mountain-list" id="mountainList"></div>
+
+<div class="info-card mt-3">
+<h5 class="fw-bold">Your Location</h5>
+<p id="locationStatus">Press the button to request your browser location.</p>
+<button class="btn btn-dark" onclick="locateUser()">
+<i class="fa-solid fa-location-crosshairs me-2"></i>Find My Location
+</button>
+</div>
+
+</div>
+
+<div class="col-lg-8">
+
+<div class="map-wrap">
+
+<div id="mountainMap"></div>
+
+<div class="map-loading" id="mapLoading">
+<div class="map-loader"></div>
+<strong>Loading Mountain Map...</strong>
+<small class="text-secondary mt-1">Please wait a moment</small>
+</div>
+
+</div>
+
+</div>
+</div>
+</div>
+</section>
+
+<!-- RECORDS -->
+<section class="bg-white" id="records">
+<div class="container">
+
+<div class="section-label">Mountain Records</div>
+<h2 class="section-title">The Highest Peaks</h2>
+
+<div class="table-responsive mt-4">
+<table class="table table-hover align-middle">
+
+<thead class="table-dark">
+<tr>
+<th>Mountain</th>
+<th>Height</th>
+<th>Range</th>
+<th>Country / Region</th>
+</tr>
+</thead>
+
+<tbody>
+<tr><td>Mount Everest</td><td>8,848.86 m</td><td>Himalayas</td><td>Nepal / China</td></tr>
+<tr><td>K2</td><td>8,611 m</td><td>Karakoram</td><td>Pakistan / China</td></tr>
+<tr><td>Kangchenjunga</td><td>8,586 m</td><td>Himalayas</td><td>Nepal / India</td></tr>
+<tr><td>Lhotse</td><td>8,516 m</td><td>Himalayas</td><td>Nepal / China</td></tr>
+<tr><td>Makalu</td><td>8,485 m</td><td>Himalayas</td><td>Nepal / China</td></tr>
+<tr><td>Cho Oyu</td><td>8,188 m</td><td>Himalayas</td><td>Nepal / China</td></tr>
+<tr><td>Dhaulagiri</td><td>8,167 m</td><td>Himalayas</td><td>Nepal</td></tr>
+<tr><td>Manaslu</td><td>8,163 m</td><td>Himalayas</td><td>Nepal</td></tr>
+<tr><td>Nanga Parbat</td><td>8,126 m</td><td>Himalayas</td><td>Pakistan</td></tr>
+<tr><td>Annapurna I</td><td>8,091 m</td><td>Himalayas</td><td>Nepal</td></tr>
+<tr><td>Gasherbrum I</td><td>8,080 m</td><td>Karakoram</td><td>Pakistan / China</td></tr>
+<tr><td>Broad Peak</td><td>8,051 m</td><td>Karakoram</td><td>Pakistan / China</td></tr>
+</tbody>
+
+</table>
+</div>
+</div>
+</section>
+
+<!-- ORGANIZATIONS -->
+<section id="clubs">
+<div class="container">
+
+<div class="section-label">Clubs & Organizations</div>
+<h2 class="section-title">Mountain Communities</h2>
+
+<p class="section-desc mb-4">
+Mountaineering clubs and organizations help people learn about outdoor activities,
+conservation, and responsible exploration.
+</p>
+
+<div class="row g-4">
+
+<div class="col-md-4">
+<div class="club-card p-4">
+<h4>Alpine Club of Pakistan</h4>
+<p class="text-secondary">A national organization associated with mountaineering and climbing activities in Pakistan.</p>
+<a href="https://alpineclub.org.pk/" target="_blank" rel="noopener">Official Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="club-card p-4">
+<h4>The Mountaineers</h4>
+<p class="text-secondary">An outdoor community with educational programs and outdoor activities.</p>
+<a href="https://www.mountaineers.org/" target="_blank" rel="noopener">Official Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="club-card p-4">
+<h4>UIAA</h4>
+<p class="text-secondary">An international federation supporting climbing and mountaineering communities.</p>
+<a href="https://www.theuiaa.org/" target="_blank" rel="noopener">Official Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- SUCCESS STORIES -->
+<section class="bg-white" id="stories">
+<div class="container">
+
+<div class="section-label">Inspiring Stories</div>
+<h2 class="section-title">A Legacy of Exploration</h2>
+
+<div class="row g-4 align-items-center">
+
+<div class="col-lg-6">
+<img class="img-fluid rounded-4 shadow"
+src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1000"
+alt="Mountain summit under stars">
+</div>
+
+<div class="col-lg-6">
+<div class="timeline">
+
+<div class="timeline-item">
+<h5 class="fw-bold">1953 — Everest Summit</h5>
+<p class="text-secondary">Edmund Hillary and Tenzing Norgay reached the summit of Mount Everest.</p>
+</div>
+
+<div class="timeline-item">
+<h5 class="fw-bold">1954 — K2 First Ascent</h5>
+<p class="text-secondary">An Italian expedition led by Ardito Desio achieved the first ascent of K2.</p>
+</div>
+
+<div class="timeline-item">
+<h5 class="fw-bold">Modern Expeditions</h5>
+<p class="text-secondary">Today's expeditions combine experience, technology, teamwork, and environmental awareness.</p>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+<div class="container">
+
+<div class="text-center mb-4">
+<div class="section-label">Visual Collection</div>
+<h2 class="section-title">Mountain Gallery</h2>
+<p class="section-desc mx-auto">
+A collection of mountain scenery, snowy peaks, valleys, and expedition landscapes.
+</p>
+</div>
+
+<div class="gallery-filter text-center mb-4">
+<button class="active" onclick="filterGallery('all',this)">All</button>
+<button onclick="filterGallery('peaks',this)">Peaks</button>
+<button onclick="filterGallery('nature',this)">Nature</button>
+<button onclick="filterGallery('snow',this)">Snow</button>
+</div>
+
+<div class="row g-4" id="galleryGrid">
+
+<div class="col-md-6 col-lg-4 gallery-item" data-category="peaks">
+<div class="media-card">
+<img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900" alt="Mountain peaks">
+<div class="card-body-custom"><h5 class="fw-bold">Mountain Peaks</h5><p class="text-secondary mb-0">Majestic high-altitude landscapes.</p></div>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4 gallery-item" data-category="nature">
+<div class="media-card">
+<img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?w=900" alt="Mountain nature">
+<div class="card-body-custom"><h5 class="fw-bold">Nature Trails</h5><p class="text-secondary mb-0">Beautiful outdoor scenery.</p></div>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4 gallery-item" data-category="snow">
+<div class="media-card">
+<img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900" alt="Snowy mountains">
+<div class="card-body-custom"><h5 class="fw-bold">Snowy Mountains</h5><p class="text-secondary mb-0">Snow-covered mountain ranges.</p></div>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4 gallery-item" data-category="nature">
+<div class="media-card">
+<img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900" alt="Mountain valley">
+<div class="card-body-custom"><h5 class="fw-bold">Mountain Valleys</h5><p class="text-secondary mb-0">Peaceful natural destinations.</p></div>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4 gallery-item" data-category="peaks">
+<div class="media-card">
+<img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=900" alt="Alpine range">
+<div class="card-body-custom"><h5 class="fw-bold">Alpine Landscapes</h5><p class="text-secondary mb-0">Discover the beauty of the Alps.</p></div>
+</div>
+</div>
+
+<div class="col-md-6 col-lg-4 gallery-item" data-category="snow">
+<div class="media-card">
+<img src="https://images.unsplash.com/photo-1464278533981-50106e6176b1?w=900" alt="Winter mountain">
+<div class="card-body-custom"><h5 class="fw-bold">Winter Wonders</h5><p class="text-secondary mb-0">A winter mountain collection.</p></div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- VIDEOS -->
+<section class="bg-white" id="videos">
+<div class="container">
+
+<div class="section-label">Watch & Explore</div>
+<h2 class="section-title">Mountain Videos</h2>
+<p class="section-desc mb-4">Watch mountain and nature videos for visual learning and inspiration.</p>
+
+<div class="row g-4">
+
+<div class="col-lg-6">
+<div class="media-card p-3">
+<iframe class="video-frame"
+src="https://www.youtube-nocookie.com/embed/Scxs7L0vhZ4"
+title="Mountain nature video"
+loading="lazy"
+allowfullscreen></iframe>
+<div class="pt-3">
+<h5 class="fw-bold">Mountain Landscapes</h5>
+<p class="text-secondary mb-0">Explore scenic mountain environments.</p>
+</div>
+</div>
+</div>
+
+<div class="col-lg-6">
+<div class="media-card p-3">
+<iframe class="video-frame"
+src="https://www.youtube-nocookie.com/embed/6v2L2UGZJAM"
+title="Nature and mountain video"
+loading="lazy"
+allowfullscreen></iframe>
+<div class="pt-3">
+<h5 class="fw-bold">Nature & Adventure</h5>
+<p class="text-secondary mb-0">Discover the beauty of the outdoors.</p>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- LATEST DEVELOPMENTS -->
+<section id="developments">
+<div class="container">
+
+<div class="section-label">Latest Developments</div>
+<h2 class="section-title">Modern Mountain Exploration</h2>
+
+<div class="row g-4">
+
+<div class="col-md-4">
+<div class="info-card">
+<i class="fa-solid fa-satellite fa-2x mb-3"></i>
+<h4>Digital Mapping</h4>
+<p>Digital maps and GPS technology help explorers understand terrain and plan journeys.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="info-card">
+<i class="fa-solid fa-cloud-sun fa-2x mb-3"></i>
+<h4>Weather Forecasting</h4>
+<p>Weather information and forecasting tools support better decisions before outdoor activities.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="info-card">
+<i class="fa-solid fa-leaf fa-2x mb-3"></i>
+<h4>Mountain Conservation</h4>
+<p>Responsible tourism and waste reduction help protect fragile mountain ecosystems.</p>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- GUIDELINES -->
+<section class="bg-white" id="guidelines">
+<div class="container">
+
+<div class="section-label">General Guidelines</div>
+<h2 class="section-title">Respect the Mountains.</h2>
+
+<div class="row g-4">
+
+<div class="col-md-6">
+<div class="info-card">
+<h4>Before Visiting</h4>
+<p>Research the destination, check official guidance and weather, understand local rules, and arrange qualified supervision.</p>
+</div>
+</div>
+
+<div class="col-md-6">
+<div class="info-card">
+<h4>Protect Nature</h4>
+<p>Take your rubbish away, respect wildlife, stay on permitted paths, and avoid damaging plants and natural habitats.</p>
+</div>
+</div>
+
+</div>
+
+<div class="highlight-box mt-4">
+<h5 class="fw-bold"><i class="fa-solid fa-circle-info me-2"></i>Important Reminder</h5>
+<p class="mb-0">
+Mountain environments can change quickly. This website is educational and does not replace professional training,
+local authorities, official weather reports, or qualified mountain guides.
+</p>
+</div>
+
+</div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+<div class="container">
+
+<div class="text-center mb-5">
+<div class="section-label">Questions & Answers</div>
+<h2 class="section-title">Frequently Asked Questions</h2>
+</div>
+
+<details class="faq-item">
+<summary>What is mountaineering?</summary>
+<p>Mountaineering is the activity of exploring and climbing mountains using appropriate knowledge, preparation, and equipment.</p>
+</details>
+
+<details class="faq-item">
+<summary>Which is the highest mountain in the world?</summary>
+<p>Mount Everest is the world's highest mountain above sea level, at approximately 8,848.86 metres.</p>
+</details>
+
+<details class="faq-item">
+<summary>What is the highest mountain in Pakistan?</summary>
+<p>K2, at 8,611 metres, is the highest mountain in Pakistan.</p>
+</details>
+
+<details class="faq-item">
+<summary>Does the map show real locations?</summary>
+<p>The map uses real geographic coordinates and online map tiles. An internet connection is required.</p>
+</details>
+
+<details class="faq-item">
+<summary>Can I use this website on a mobile phone?</summary>
+<p>Yes. The website uses a responsive Bootstrap layout for desktop, tablet, and mobile screens.</p>
+</details>
+
+<details class="faq-item">
+<summary>Does the AI Mountain Guide use a live AI service?</summary>
+<p>The included guide is a local demonstration with predefined answers. A real AI service would require a secure backend connection.</p>
+</details>
+
+</div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+<div class="container">
+
+<div class="contact-box">
+<div class="row g-4 align-items-center">
+
+<div class="col-lg-6">
+<div class="section-label text-light">Get in Touch</div>
+<h2 class="section-title text-white">Let's Explore Together.</h2>
+<p class="text-light">Have a question about this educational project? Send a message using the form.</p>
+<p><i class="fa-solid fa-envelope me-2"></i> Contact through this demo form</p>
+</div>
+
+<div class="col-lg-6">
+<form id="contactForm">
+
+<input class="form-control mb-3" placeholder="Your Name" required>
+
+<input class="form-control mb-3" type="email" placeholder="Your Email" required>
+
+<textarea class="form-control mb-3" rows="4" placeholder="Your Message" required></textarea>
+
+<button class="btn btn-light fw-bold px-4 py-3" type="submit">
+Send Message <i class="fa-solid fa-paper-plane ms-2"></i>
+</button>
+
+<p id="formMessage" class="mt-3 mb-0"></p>
+
+</form>
+</div>
+
+</div>
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+<div class="container">
+
+<div class="row g-4">
+
+<div class="col-lg-5">
+<h3 class="fw-bold text-white">
+<i class="fa-solid fa-mountain-sun me-2"></i>ALPINE ASCENTS
+</h3>
+<p class="mt-3">
+A mountain exploration and mountaineering educational project.
+Discover mountains, learn responsibly, and respect nature.
+</p>
+</div>
+
+<div class="col-6 col-lg-3">
+<h5 class="text-white">Quick Links</h5>
+<p><a href="#about">About Us</a></p>
+<p><a href="#mountains">Mountains</a></p>
+<p><a href="#map">Interactive Map</a></p>
+<p><a href="#gallery">Gallery</a></p>
+</div>
+
+<div class="col-6 col-lg-4">
+<h5 class="text-white">Explore More</h5>
+<p><a href="#knowledge">Mountaineering Knowledge</a></p>
+<p><a href="#clubs">Organizations</a></p>
+<p><a href="#guidelines">Safety Guidelines</a></p>
+<p><a href="#contact">Contact</a></p>
+</div>
+
+</div>
+
+<hr class="border-secondary mt-4">
+
+<div class="d-flex flex-wrap justify-content-between gap-2">
+<small>© 2026 Alpine Ascents. Educational Project.</small>
+<small>Designed for learning and exploration.</small>
+</div>
+
+</div>
+</footer>
+
+<!-- AI GUIDE BUTTON -->
+<button class="ai-button" id="aiToggle" aria-label="Open AI Mountain Guide" title="AI Mountain Guide">
+<i class="fa-solid fa-robot"></i>
+</button>
+
+<!-- AI GUIDE CHAT PANEL -->
+<div class="ai-panel" id="aiPanel">
+
+<div class="ai-head">
+<div>
+<strong><i class="fa-solid fa-mountain-sun me-2"></i>AI Mountain Guide</strong>
+<div class="small text-light">Alpine Ascents Assistant</div>
+</div>
+<button id="aiClose" aria-label="Close chat">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+
+<div class="ai-messages" id="aiMessages">
+<div class="ai-msg bot">
+Hello! Welcome to Alpine Ascents. Ask me about mountains, mountaineering history, mountain records, or website sections.
+</div>
+</div>
+
+<div class="ai-input-row">
+<input id="aiInput" type="text" placeholder="Ask about mountains...">
+<button id="aiSend" aria-label="Send message">
+<i class="fa-solid fa-paper-plane"></i>
+</button>
+</div>
+
+</div>
+
+<!-- BACK TO TOP BUTTON -->
+<button id="backToTop" title="Back to top" aria-label="Back to top">
+<i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<!-- BOTTOM TICKER -->
+<div class="bottom-ticker">
+
+<div class="ticker-label">
+<i class="fa-solid fa-mountain me-1"></i> LIVE UPDATE
+</div>
+
+<div class="ticker-track">
+<div class="ticker-text" id="tickerText">
+WELCOME TO ALPINE ASCENTS • EXPLORE THE WORLD'S HIGHEST PEAKS •
+LEARN MOUNTAINEERING HISTORY • RESPECT MOUNTAIN ENVIRONMENTS •
+CHECK WEATHER AND LOCAL GUIDANCE BEFORE TRAVEL •
+</div>
+</div>
+
+<div class="px-3" id="liveClock">Loading time...</div>
+
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+/* ==========================================
+   1. WEBSITE LOADER
+========================================== */
+
+const pageLoader = document.getElementById("pageLoader");
+
+function hidePageLoader(){
+ pageLoader.classList.add("hide");
+ document.body.classList.add("page-ready");
+}
+
+window.addEventListener("load",function(){
+ setTimeout(hidePageLoader,700);
+});
+
+/* Fallback: loader should not remain forever */
+setTimeout(function(){
+ hidePageLoader();
+},5000);
+
+
+/* ==========================================
+   2. VISITOR COUNTER
+========================================== */
+
+let visitors = Number(localStorage.getItem("alpineVisitors") || 0) + 1;
+
+localStorage.setItem("alpineVisitors",visitors);
+
+document.getElementById("visitorCount").textContent = visitors;
+
+
+/* ==========================================
+   3. LIVE CLOCK AND DATE
+========================================== */
+
+function updateClock(){
+
+ const now = new Date();
+
+ const time = now.toLocaleTimeString("en-PK",{
+  hour:"2-digit",
+  minute:"2-digit",
+  second:"2-digit",
+  hour12:true
+ });
+
+ const date = now.toLocaleDateString("en-PK",{
+  weekday:"long",
+  day:"2-digit",
+  month:"long",
+  year:"numeric"
+ });
+
+ document.getElementById("navClock").textContent = time;
+ document.getElementById("navDate").textContent = date;
+
+ document.getElementById("liveClock").textContent =
+  now.toLocaleDateString("en-PK") + " • " + time;
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+
+/* ==========================================
+   4. MOUNTAIN DATA
+========================================== */
+
+const mountains = [
+
+{name:"Mount Everest",height:"8,848.86 m",country:"Nepal / China",range:"Himalayas",lat:27.9881,lng:86.9250,img:"photo-1464822759023-fed622ff2c3b"},
+
+{name:"K2",height:"8,611 m",country:"Pakistan / China",range:"Karakoram",lat:35.8800,lng:76.5151,img:"photo-1454496522488-7a8e488e8606"},
+
+{name:"Kangchenjunga",height:"8,586 m",country:"Nepal / India",range:"Himalayas",lat:27.7025,lng:88.1475,img:"photo-1519681393784-d120267933ba"},
+
+{name:"Lhotse",height:"8,516 m",country:"Nepal / China",range:"Himalayas",lat:27.9617,lng:86.9330,img:"photo-1464278533981-50106e6176b1"},
+
+{name:"Makalu",height:"8,485 m",country:"Nepal / China",range:"Himalayas",lat:27.8897,lng:87.0886,img:"photo-1464822759023-fed622ff2c3b"},
+
+{name:"Cho Oyu",height:"8,188 m",country:"Nepal / China",range:"Himalayas",lat:28.0942,lng:86.6608,img:"photo-1454496522488-7a8e488e8606"},
+
+{name:"Dhaulagiri",height:"8,167 m",country:"Nepal",range:"Himalayas",lat:28.6967,lng:83.4875,img:"photo-1519681393784-d120267933ba"},
+
+{name:"Manaslu",height:"8,163 m",country:"Nepal",range:"Himalayas",lat:28.5497,lng:84.5597,img:"photo-1464278533981-50106e6176b1"},
+
+{name:"Nanga Parbat",height:"8,126 m",country:"Pakistan",range:"Himalayas",lat:35.2375,lng:74.5892,img:"photo-1464822759023-fed622ff2c3b"},
+
+{name:"Annapurna I",height:"8,091 m",country:"Nepal",range:"Himalayas",lat:28.5958,lng:83.8203,img:"photo-1454496522488-7a8e488e8606"},
+
+{name:"Gasherbrum I",height:"8,080 m",country:"Pakistan / China",range:"Karakoram",lat:35.7244,lng:76.6964,img:"photo-1519681393784-d120267933ba"},
+
+{name:"Broad Peak",height:"8,051 m",country:"Pakistan / China",range:"Karakoram",lat:35.8117,lng:76.5650,img:"photo-1464278533981-50106e6176b1"},
+
+{name:"Gasherbrum II",height:"8,035 m",country:"Pakistan / China",range:"Karakoram",lat:35.7581,lng:76.6533,img:"photo-1454496522488-7a8e488e8606"},
+
+{name:"Shishapangma",height:"8,027 m",country:"China",range:"Himalayas",lat:28.3525,lng:85.7797,img:"photo-1464822759023-fed622ff2c3b"},
+
+{name:"Rakaposhi",height:"7,788 m",country:"Pakistan",range:"Karakoram",lat:36.1425,lng:74.4894,img:"photo-1519681393784-d120267933ba"},
+
+{name:"Tirich Mir",height:"7,708 m",country:"Pakistan",range:"Hindu Kush",lat:36.2550,lng:71.8417,img:"photo-1464278533981-50106e6176b1"},
+
+{name:"Aconcagua",height:"6,961 m",country:"Argentina",range:"Andes",lat:-32.6532,lng:-70.0109,img:"photo-1454496522488-7a8e488e8606"},
+
+{name:"Denali",height:"6,190 m",country:"USA",range:"Alaska Range",lat:63.0695,lng:-151.0074,img:"photo-1464822759023-fed622ff2c3b"},
+
+{name:"Kilimanjaro",height:"5,895 m",country:"Tanzania",range:"Eastern Rift",lat:-3.0674,lng:37.3556,img:"photo-1519681393784-d120267933ba"},
+
+{name:"Elbrus",height:"5,642 m",country:"Russia",range:"Caucasus",lat:43.3499,lng:42.4453,img:"photo-1464278533981-50106e6176b1"},
+
+{name:"Mont Blanc",height:"4,809 m",country:"France / Italy",range:"Alps",lat:45.8326,lng:6.8652,img:"photo-1454496522488-7a8e488e8606"},
+
+{name:"Matterhorn",height:"4,478 m",country:"Switzerland / Italy",range:"Alps",lat:45.9763,lng:7.6586,img:"photo-1464822759023-fed622ff2c3b"},
+
+{name:"Mount Fuji",height:"3,776 m",country:"Japan",range:"Japanese Alps region",lat:35.3606,lng:138.7274,img:"photo-1519681393784-d120267933ba"},
+
+{name:"Mount Whitney",height:"4,421 m",country:"USA",range:"Sierra Nevada",lat:36.5785,lng:-118.2923,img:"photo-1464278533981-50106e6176b1"},
+
+{name:"Jungfrau",height:"4,158 m",country:"Switzerland",range:"Alps",lat:46.5369,lng:7.9626,img:"photo-1454496522488-7a8e488e8606"},
+
+{name:"Eiger",height:"3,967 m",country:"Switzerland",range:"Alps",lat:46.5775,lng:8.0056,img:"photo-1464822759023-fed622ff2c3b"},
+
+{name:"Mount Elgon",height:"4,321 m",country:"Uganda / Kenya",range:"East African Highlands",lat:1.12,lng:34.55,img:"photo-1519681393784-d120267933ba"},
+
+{name:"Puncak Jaya",height:"4,884 m",country:"Indonesia",range:"Sudirman Range",lat:-4.078,lng:137.158,img:"photo-1464278533981-50106e6176b1"},
+
+{name:"Mount Kosciuszko",height:"2,228 m",country:"Australia",range:"Snowy Mountains",lat:-36.4559,lng:148.2636,img:"photo-1454496522488-7a8e488e8606"}
+
+];
+
+
+/* ==========================================
+   5. FEATURED MOUNTAIN CARDS
+========================================== */
+
+const mountainCards = document.getElementById("mountainCards");
+
+mountains.slice(0,6).forEach(m=>{
+
+ mountainCards.innerHTML += `
+ <div class="col-md-6 col-lg-4">
+  <div class="mountain-card">
+
+   <img
+    src="https://images.unsplash.com/${m.img}?auto=format&fit=crop&w=900&q=85"
+    alt="${m.name}"
+    loading="lazy">
+
+   <div class="card-body-custom">
+
+    <span class="tag">${m.range}</span>
+
+    <h4 class="fw-bold mt-3">${m.name}</h4>
+
+    <p class="text-secondary mb-1">${m.country}</p>
+
+    <strong>${m.height}</strong>
+
+    <button class="btn btn-dark w-100 mt-3"
+     onclick="focusMountain('${m.name}')">
+     View on Map <i class="fa-solid fa-location-dot ms-2"></i>
+    </button>
+
+   </div>
+  </div>
+ </div>
+ `;
+
+});
+
+
+/* ==========================================
+   6. INTERACTIVE LEAFLET MAP
+========================================== */
+
+const map = L.map("mountainMap").setView([30,65],3);
+
+const terrain = L.tileLayer(
+ "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+ {attribution:"Tiles © Esri"}
+);
+
+const roads = L.tileLayer(
+ "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+ {attribution:"© OpenStreetMap contributors"}
+);
+
+const satellite = L.tileLayer(
+ "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+ {attribution:"Tiles © Esri"}
+);
+
+terrain.addTo(map);
+
+L.control.layers({
+ "Terrain":terrain,
+ "Road Map":roads,
+ "Satellite":satellite
+}).addTo(map);
+
+
+/* Map loading indicator */
+
+const mapLoading = document.getElementById("mapLoading");
+
+let mapTilesLoaded = false;
+
+terrain.on("load",function(){
+ mapTilesLoaded = true;
+ mapLoading.classList.add("done");
+});
+
+setTimeout(function(){
+ mapLoading.classList.add("done");
+},7000);
+
+
+/* Mountain markers */
+
+const markers = {};
+
+mountains.forEach(m=>{
+
+ const marker = L.marker([m.lat,m.lng]).addTo(map);
+
+ marker.bindPopup(`
+  <div style="min-width:150px">
+   <strong>${m.name}</strong><br>
+   Height: ${m.height}<br>
+   ${m.country}<br>
+   <small>${m.range}</small>
+  </div>
+ `);
+
+ markers[m.name] = marker;
+
+});
+
+
+/* Focus on mountain */
+
+function focusMountain(name){
+
+ const m = mountains.find(x=>x.name===name);
+
+ if(!m)return;
+
+ map.flyTo([m.lat,m.lng],7,{duration:1.5});
+
+ markers[name].openPopup();
+
+ document.getElementById("map").scrollIntoView({
+  behavior:"smooth"
+ });
+
+ setTimeout(function(){
+  map.invalidateSize();
+ },500);
+}
+
+
+/* Mountain list */
+
+const mountainList = document.getElementById("mountainList");
+
+function renderMountainList(data){
+
+ mountainList.innerHTML = "";
+
+ if(data.length === 0){
+  mountainList.innerHTML =
+   '<div class="p-3 text-secondary">No mountains found.</div>';
+  return;
+ }
+
+ data.forEach(m=>{
+
+  const item = document.createElement("div");
+
+  item.className = "mountain-item";
+
+  item.innerHTML = `
+   <strong>${m.name}</strong>
+   <small>${m.height} • ${m.country}</small>
+  `;
+
+  item.addEventListener("click",()=>{
+   focusMountain(m.name);
+  });
+
+  mountainList.appendChild(item);
+
+ });
+
+}
+
+renderMountainList(mountains);
+
+
+/* Search mountains */
+
+document.getElementById("mapSearch").addEventListener("input",function(){
+
+ const q = this.value.toLowerCase();
+
+ const filtered = mountains.filter(m=>
+  m.name.toLowerCase().includes(q) ||
+  m.country.toLowerCase().includes(q) ||
+  m.range.toLowerCase().includes(q)
+ );
+
+ renderMountainList(filtered);
+
+});
+
+
+/* Find user location */
+
+let userMarker = null;
+
+function locateUser(){
+
+ const status = document.getElementById("locationStatus");
+
+ if(!navigator.geolocation){
+  status.textContent = "Geolocation is not supported by this browser.";
+  return;
+ }
+
+ status.textContent = "Requesting location permission...";
+
+ navigator.geolocation.getCurrentPosition(
+
+  pos=>{
+
+   const lat = pos.coords.latitude;
+   const lng = pos.coords.longitude;
+
+   map.flyTo([lat,lng],10);
+
+   if(userMarker){
+    map.removeLayer(userMarker);
+   }
+
+   userMarker = L.marker([lat,lng]).addTo(map);
+
+   userMarker.bindPopup("Your approximate current location").openPopup();
+
+   status.textContent =
+    "Location found: " + lat.toFixed(3) + ", " + lng.toFixed(3);
+
+  },
+
+  ()=>{
+   status.textContent =
+    "Location permission was not granted or location is unavailable.";
+  },
+
+  {
+   enableHighAccuracy:false,
+   timeout:10000,
+   maximumAge:60000
+  }
+
+ );
+
+}
+
+
+/* Correct map size after page layout */
+
+setTimeout(()=>{
+ map.invalidateSize();
+},1000);
+
+
+/* ==========================================
+   7. GALLERY FILTER
+========================================== */
+
+function filterGallery(category,button){
+
+ document.querySelectorAll(".gallery-filter button").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ button.classList.add("active");
+
+ document.querySelectorAll(".gallery-item").forEach(item=>{
+
+  item.style.display =
+   (category==="all" || item.dataset.category===category)
+   ? ""
+   : "none";
+
+ });
+
+}
+
+
+/* ==========================================
+   8. BOTTOM TICKER LOCATION
+========================================== */
+
+if(navigator.geolocation){
+
+ navigator.geolocation.getCurrentPosition(pos=>{
+
+  const locationText =
+   " • LOCATION: " +
+   pos.coords.latitude.toFixed(2) +
+   ", " +
+   pos.coords.longitude.toFixed(2) +
+   " • ";
+
+  document.getElementById("tickerText").textContent += locationText;
+
+ },()=>{
+
+  /* Location is optional. The ticker works without it. */
+
+ });
+
+}
+
+
+/* ==========================================
+   9. AI MOUNTAIN GUIDE - LOCAL DEMO
+========================================== */
+
+const aiPanel = document.getElementById("aiPanel");
+
+document.getElementById("aiToggle").addEventListener("click",()=>{
+ aiPanel.classList.toggle("show");
+});
+
+document.getElementById("aiClose").addEventListener("click",()=>{
+ aiPanel.classList.remove("show");
+});
+
+const aiMessages = document.getElementById("aiMessages");
+const aiInput = document.getElementById("aiInput");
+
+
+function addMessage(text,type){
+
+ const div = document.createElement("div");
+
+ div.className = "ai-msg " + type;
+
+ div.textContent = text;
+
+ aiMessages.appendChild(div);
+
+ aiMessages.scrollTop = aiMessages.scrollHeight;
+
+}
+
+
+function mountainAnswer(question){
+
+ const q = question.toLowerCase();
+
+ if(q.includes("everest")){
+  return "Mount Everest is the highest mountain above sea level, at approximately 8,848.86 metres. It is in the Himalayas on the Nepal–China border.";
+ }
+
+ if(q.includes("k2")){
+  return "K2 is 8,611 metres high and is located in the Karakoram range on the Pakistan–China border.";
+ }
+
+ if(q.includes("nanga")){
+  return "Nanga Parbat is 8,126 metres high and is located in Pakistan's Himalayan region.";
+ }
+
+ if(q.includes("rakaposhi")){
+  return "Rakaposhi is a 7,788-metre peak in the Karakoram range of Pakistan.";
+ }
+
+ if(q.includes("history")){
+  return "Mountaineering has a long history of exploration. The Alps helped shape modern mountaineering, and the first successful Everest ascent was in 1953.";
+ }
+
+ if(q.includes("safety")){
+  return "Mountain safety begins with planning, checking weather, using appropriate equipment, following local rules, and learning from qualified guides.";
+ }
+
+ if(q.includes("map")){
+  return "Use the Interactive Mountain Map section. Search for a mountain or click its name to zoom to its location.";
+ }
+
+ if(q.includes("height") || q.includes("highest")){
+  return "Mount Everest is the highest mountain above sea level at approximately 8,848.86 metres. K2 is second at 8,611 metres.";
+ }
+
+ if(q.includes("equipment")){
+  return "Common mountain equipment includes suitable footwear, weather-appropriate clothing, a backpack, and activity-specific safety equipment. Always seek qualified guidance.";
+ }
+
+ if(q.includes("hello") || q.includes("hi")){
+  return "Hello! I can help with mountain facts, records, history, map navigation, and general mountaineering education.";
+ }
+
+ return "I can help with mountain facts, Everest, K2, Nanga Parbat, Rakaposhi, mountain history, records, safety basics, equipment, and the interactive map. Try asking a more specific question.";
+
+}
+
+
+function sendAI(){
+
+ const question = aiInput.value.trim();
+
+ if(!question)return;
+
+ addMessage(question,"user");
+
+ aiInput.value = "";
+
+ setTimeout(()=>{
+  addMessage(mountainAnswer(question),"bot");
+ },350);
+
+}
+
+document.getElementById("aiSend").addEventListener("click",sendAI);
+
+aiInput.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendAI();
+});
+
+
+/* ==========================================
+   10. CONTACT FORM DEMO
+========================================== */
+
+document.getElementById("contactForm").addEventListener("submit",function(e){
+
+ e.preventDefault();
+
+ document.getElementById("formMessage").textContent =
+  "Thank you! This is a demo form; connect a backend to receive messages.";
+
+ this.reset();
+
+});
+
+
+/* ==========================================
+   11. SCROLL REVEAL ANIMATIONS
+========================================== */
+
+const observer = new IntersectionObserver(entries=>{
+
+ entries.forEach(entry=>{
+
+  if(entry.isIntersecting){
+   entry.target.classList.add("visible");
+   observer.unobserve(entry.target);
+  }
+
+ });
+
+},{threshold:.12});
+
+document.querySelectorAll(".reveal").forEach(el=>{
+ observer.observe(el);
+});
+
+
+/* ==========================================
+   12. NAVBAR ACTIVE LINK
+========================================== */
+
+document.querySelectorAll(".nav-link").forEach(link=>{
+
+ link.addEventListener("click",()=>{
+
+  document.querySelectorAll(".nav-link").forEach(a=>{
+   a.classList.remove("active");
+  });
+
+  link.classList.add("active");
+
+ });
+
+});
+
+
+/* Close mobile navigation after clicking */
+
+document.querySelectorAll(".navbar-nav .nav-link").forEach(link=>{
+
+ link.addEventListener("click",()=>{
+
+  const nav = document.getElementById("mainNav");
+
+  if(nav.classList.contains("show")){
+   bootstrap.Collapse.getOrCreateInstance(nav).hide();
+  }
+
+ });
+
+});
+
+
+/* ==========================================
+   13. SCROLL PROGRESS BAR
+========================================== */
+
+function updateScrollProgress(){
+
+ const scrollTop =
+  document.documentElement.scrollTop || document.body.scrollTop;
+
+ const scrollHeight =
+  document.documentElement.scrollHeight -
+  document.documentElement.clientHeight;
+
+ const progress =
+  scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+
+ document.getElementById("topProgress").style.width =
+  progress + "%";
+
+}
+
+window.addEventListener("scroll",updateScrollProgress);
+
+
+/* ==========================================
+   14. BACK TO TOP BUTTON
+========================================== */
+
+const backToTop = document.getElementById("backToTop");
+
+window.addEventListener("scroll",function(){
+
+ if(window.scrollY > 450){
+  backToTop.classList.add("show");
+ }else{
+  backToTop.classList.remove("show");
+ }
+
+});
+
+backToTop.addEventListener("click",function(){
+
+ window.scrollTo({
+  top:0,
+  behavior:"smooth"
+ });
+
+});
+
+
+/* ==========================================
+   15. MAP RESPONSIVE FIX
+========================================== */
+
+window.addEventListener("resize",function(){
+
+ setTimeout(()=>{
+  map.invalidateSize();
+ },250);
+
+});
+
+
+/* ==========================================
+   16. CURRENT YEAR
+========================================== */
+
+document.querySelector("footer small").textContent =
+ "© " + new Date().getFullYear() + " Alpine Ascents. Educational Project.";
+
+
+/* ==========================================
+   17. EXTRA PAGE READY EFFECT
+========================================== */
+
+document.addEventListener("DOMContentLoaded",function(){
+
+ document.body.classList.add("page-ready");
+
+});
+
+</script>
+
+</body>
+</html>
