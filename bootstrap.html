@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090713">
+<title>HASAN AI | Learning Universe</title>
+
+<!-- Bootstrap 5.3.8 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+:root {
+    --bg: #090713;
+    --panel: #151126;
+    --panel-2: #1d1734;
+    --purple: #9b5cff;
+    --blue: #42d9ff;
+    --pink: #ff5fc8;
+    --text: #f7f4ff;
+    --muted: #aaa3c0;
+    --line: rgba(177, 139, 255, .19);
+    --glow: 0 0 35px rgba(155, 92, 255, .22);
+}
+* { box-sizing: border-box; scroll-behavior: smooth; }
+body {
+    margin: 0;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(108, 48, 190, .18), transparent 28rem),
+      radial-gradient(circle at 90% 25%, rgba(25, 160, 220, .12), transparent 28rem),
+      var(--bg);
+    font-family: Inter, system-ui, Arial, sans-serif;
+    overflow-x: hidden;
+}
+a { text-decoration: none; }
+.text-muted-custom { color: var(--muted) !important; }
+.gradient-text {
+    background: linear-gradient(100deg, var(--blue), var(--purple), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.navbar {
+    background: rgba(9, 7, 19, .88);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(18px);
+}
+.navbar-brand { font-weight: 900; letter-spacing: 1.5px; color: white; }
+.brand-mark {
+    width: 38px; height: 38px; display: inline-grid; place-items: center;
+    border-radius: 13px; margin-right: 8px; color: white;
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+    box-shadow: 0 0 22px rgba(155, 92, 255, .45);
+}
+.nav-link { color: #c7c0da !important; font-size: .92rem; }
+.nav-link:hover, .nav-link.active { color: var(--blue) !important; }
+.navbar-toggler { border-color: var(--line); }
+.navbar-toggler:focus { box-shadow: 0 0 0 .15rem rgba(155,92,255,.3); }
+.hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 125px 0 75px; position: relative; isolation: isolate;
+}
+.hero::before, .hero::after {
+    content: ""; position: absolute; z-index: -1; border-radius: 50%;
+    filter: blur(2px); pointer-events: none;
+}
+.hero::before {
+    width: 390px; height: 390px; right: 8%; top: 20%;
+    border: 1px solid rgba(66,217,255,.16);
+    box-shadow: 0 0 80px rgba(66,217,255,.08), inset 0 0 70px rgba(155,92,255,.08);
+}
+.hero::after {
+    width: 230px; height: 230px; right: 15%; top: 29%;
+    background: radial-gradient(circle, rgba(155,92,255,.18), transparent 70%);
+}
+.eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--blue); font-size: .76rem; letter-spacing: 3px;
+    font-weight: 800; text-transform: uppercase;
+}
+.live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #55f5b0;
+    box-shadow: 0 0 12px #55f5b0;
+}
+.hero h1 { font-size: clamp(3rem, 7vw, 6.4rem); font-weight: 950; line-height: .99; letter-spacing: -3px; }
+.hero-copy { color: var(--muted); max-width: 620px; line-height: 1.9; font-size: 1.06rem; }
+.btn-glow {
+    color: white; border: 0; border-radius: 14px; padding: 13px 22px;
+    font-weight: 750; background: linear-gradient(110deg, #7941e8, #288bdc);
+    box-shadow: 0 12px 30px rgba(105, 71, 220, .25); transition: .25s;
+}
+.btn-glow:hover { color: white; transform: translateY(-4px); box-shadow: 0 16px 35px rgba(66,217,255,.2); }
+.btn-outline-glow {
+    color: var(--blue); border: 1px solid rgba(66,217,255,.45);
+    border-radius: 14px; padding: 12px 20px; background: rgba(66,217,255,.04);
+}
+.btn-outline-glow:hover { color: white; background: rgba(66,217,255,.13); }
+.ai-orb-wrap { min-height: 390px; display: grid; place-items: center; position: relative; }
+.ai-orb {
+    width: 270px; height: 270px; border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(from 20deg, var(--blue), var(--purple), var(--pink), var(--blue));
+    box-shadow: 0 0 70px rgba(155,92,255,.27), 0 0 120px rgba(66,217,255,.13);
+    animation: orbitFloat 5s ease-in-out infinite;
+}
+.ai-orb-inner {
+    width: 225px; height: 225px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 25%, #282044, #090713 72%);
+    border: 1px solid rgba(255,255,255,.25);
+    color: var(--blue); font-size: 5rem; font-weight: 950;
+    text-shadow: 0 0 28px var(--blue);
+}
+.orbit-ring {
+    position: absolute; width: 355px; height: 355px; border-radius: 50%;
+    border: 1px dashed rgba(66,217,255,.35); animation: spin 22s linear infinite;
+}
+.orbit-ring::before {
+    content: ""; width: 13px; height: 13px; border-radius: 50%;
+    background: var(--pink); box-shadow: 0 0 20px var(--pink);
+    position: absolute; top: 43px; left: 49px;
+}
+@keyframes orbitFloat { 50% { transform: translateY(-14px) rotate(4deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.stat-strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.018); }
+.stat-number { font-size: 1.8rem; font-weight: 900; color: var(--blue); }
+.stat-label { color: var(--muted); font-size: .85rem; }
+.section { padding: 90px 0; }
+.section-kicker { color: var(--blue); letter-spacing: 3px; font-size: .72rem; font-weight: 850; }
+.section-title { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; letter-spacing: -1px; }
+.section-subtitle { color: var(--muted); max-width: 720px; line-height: 1.8; }
+.glass-card {
+    height: 100%; padding: 26px; border-radius: 22px;
+    background: linear-gradient(145deg, rgba(34,26,59,.92), rgba(16,13,31,.95));
+    border: 1px solid var(--line); box-shadow: 12px 15px 35px rgba(0,0,0,.22);
+    transition: transform .28s, border-color .28s, box-shadow .28s;
+}
+.glass-card:hover { transform: translateY(-8px); border-color: rgba(66,217,255,.55); box-shadow: var(--glow); }
+.icon-box {
+    width: 54px; height: 54px; display: grid; place-items: center; border-radius: 17px;
+    color: var(--blue); font-size: 1.5rem;
+    background: linear-gradient(145deg, rgba(66,217,255,.15), rgba(155,92,255,.18));
+    border: 1px solid rgba(66,217,255,.22); margin-bottom: 18px;
+}
+.card-description { color: var(--muted); font-size: .92rem; line-height: 1.75; }
+.pill {
+    display: inline-block; border: 1px solid rgba(155,92,255,.28);
+    color: #c9aaff; background: rgba(155,92,255,.1);
+    border-radius: 30px; padding: 5px 11px; font-size: .72rem; font-weight: 700;
+}
+.search-panel {
+    max-width: 760px; margin: 0 auto 28px; padding: 10px;
+    border-radius: 18px; background: rgba(255,255,255,.035);
+    border: 1px solid var(--line); display: flex; gap: 10px;
+}
+.search-panel input {
+    background: transparent; color: white; border: 0; box-shadow: none !important;
+}
+.search-panel input::placeholder { color: #8d86a4; }
+.search-panel input:focus { background: transparent; color: white; }
+.filter-btn {
+    border: 1px solid var(--line); background: #17122a; color: #c9c1dd;
+    border-radius: 30px; padding: 8px 15px; font-size: .82rem;
+}
+.filter-btn.active, .filter-btn:hover { color: white; border-color: var(--purple); background: rgba(155,92,255,.2); }
+.subject-card { cursor: pointer; }
+.subject-card h5 { font-weight: 800; }
+.subject-card .card-description { min-height: 75px; }
+.subject-card .learn-link { color: var(--blue); font-size: .86rem; font-weight: 800; }
+.subject-card .learn-link i { transition: margin .2s; }
+.subject-card:hover .learn-link i { margin-left: 6px; }
+.lesson-panel {
+    display: none; padding: 30px; border-radius: 22px; margin-top: 28px;
+    background: linear-gradient(135deg, rgba(44,30,78,.9), rgba(12,22,39,.95));
+    border: 1px solid rgba(66,217,255,.3); box-shadow: var(--glow);
+}
+.lesson-panel.show { display: block; animation: appear .3s ease; }
+@keyframes appear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.lesson-panel p, .lesson-panel li { color: #c5bfd7; line-height: 1.8; }
+.code-sample {
+    background: #080711; border: 1px solid rgba(66,217,255,.2); color: #b8eaff;
+    border-radius: 14px; padding: 18px; overflow-x: auto; font-size: .88rem;
+}
+.progress-track { height: 8px; border-radius: 20px; background: #29223d; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg,var(--purple),var(--blue)); }
+.project-tag { color: var(--blue); font-size: .75rem; font-weight: 800; }
+.tool-card { padding: 23px; border-radius: 18px; background: rgba(255,255,255,.025); border: 1px solid var(--line); height: 100%; }
+.tool-card i { font-size: 1.7rem; color: var(--blue); }
+.quiz-wrap, .chat-wrap, .notes-wrap {
+    max-width: 850px; margin: auto; border-radius: 24px;
+    background: linear-gradient(145deg, #1b1530, #0f1020);
+    border: 1px solid var(--line); box-shadow: 15px 20px 50px rgba(0,0,0,.25); overflow: hidden;
+}
+.quiz-head, .chat-head { padding: 20px 24px; background: rgba(255,255,255,.035); border-bottom: 1px solid var(--line); }
+.quiz-body { padding: 28px; }
+.quiz-option {
+    display: block; width: 100%; text-align: left; padding: 14px 16px; margin: 10px 0;
+    color: #e8e3f5; background: rgba(255,255,255,.035); border: 1px solid var(--line);
+    border-radius: 13px; transition: .2s;
+}
+.quiz-option:hover:not(:disabled) { border-color: var(--blue); background: rgba(66,217,255,.08); }
+.quiz-option.correct { border-color: #36d99a; background: rgba(54,217,154,.12); }
+.quiz-option.wrong { border-color: #ff668b; background: rgba(255,102,139,.12); }
+.quiz-option:disabled { cursor: default; }
+.chat-body { height: 360px; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 13px; }
+.chat-message { max-width: 86%; padding: 13px 16px; border-radius: 16px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-message.bot { align-self: flex-start; background: #27203d; border: 1px solid rgba(155,92,255,.16); }
+.chat-message.user { align-self: flex-end; background: linear-gradient(110deg,#6237b6,#246a9b); }
+.chat-compose { padding: 15px; display: flex; gap: 10px; border-top: 1px solid var(--line); }
+.chat-compose input, .notes-wrap textarea {
+    background: #0c0a17; border: 1px solid #3a3155; color: white; border-radius: 13px;
+}
+.chat-compose input:focus, .notes-wrap textarea:focus {
+    background: #0c0a17; color: white; border-color: var(--blue); box-shadow: none;
+}
+.chat-compose input::placeholder, .notes-wrap textarea::placeholder { color: #817995; }
+.note-item { background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 13px; padding: 12px 15px; }
+.note-item p { color: #c9c2d9; margin: 7px 0 0; white-space: pre-wrap; }
+.footer { border-top: 1px solid var(--line); background: #070510; padding: 45px 0 25px; }
+.footer a { color: var(--muted); }
+.footer a:hover { color: var(--blue); }
+.back-top {
+    position: fixed; right: 20px; bottom: 20px; width: 45px; height: 45px;
+    border-radius: 14px; border: 1px solid var(--line); color: white;
+    background: linear-gradient(135deg,#7142ca,#247fb3); z-index: 99;
+    box-shadow: var(--glow); display: none;
+}
+.back-top.show { display: grid; place-items: center; }
+.form-control, .form-select {
+    background-color: #0c0a17; color: white; border-color: #3a3155;
+}
+.form-control:focus, .form-select:focus {
+    background-color: #0c0a17; color: white; border-color: var(--blue); box-shadow: none;
+}
+.form-control::placeholder { color: #817995; }
+.toast-custom {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: #21183a; color: white; border: 1px solid var(--purple);
+    padding: 12px 18px; border-radius: 12px; z-index: 2000; display: none;
+}
+.toast-custom.show { display: block; animation: appear .2s ease; }
+@media (max-width: 991px) {
+    .hero { text-align: center; }
+    .hero-copy { margin-left: auto; margin-right: auto; }
+    .ai-orb-wrap { min-height: 330px; margin-top: 35px; }
+    .hero::before { right: 50%; transform: translateX(50%); }
+}
+@media (max-width: 575px) {
+    .section { padding: 65px 0; }
+    .ai-orb { width: 220px; height: 220px; }
+    .ai-orb-inner { width: 182px; height: 182px; font-size: 4rem; }
+    .orbit-ring { width: 290px; height: 290px; }
+    .hero h1 { letter-spacing: -1.5px; }
+    .search-panel { flex-wrap: wrap; }
+    .search-panel input { min-width: 100%; }
+    .chat-message { max-width: 95%; }
+}
+
+/* AI assistant opens as a right-side sidebar and stays closed initially */
+.ai-sidebar {
+    width: min(430px, 94vw) !important;
+    color: var(--text, #f5f1ff);
+    background: #100d1c;
+    border-left: 1px solid rgba(155, 92, 255, .35);
+    box-shadow: -18px 0 55px rgba(0, 0, 0, .45);
+}
+.ai-sidebar .offcanvas-header { border-bottom: 1px solid var(--line); }
+.ai-sidebar .chat-body { min-height: 220px; height: auto; max-height: 52vh; overflow-y: auto; }
+.ai-sidebar-toggle {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 1030;
+    border-radius: 999px;
+    padding: 13px 20px;
+    box-shadow: 0 10px 32px rgba(116, 73, 220, .42);
+}
+@media (max-width: 575.98px) {
+    .ai-sidebar-toggle { right: 14px; bottom: 14px; }
+}
+
+</style>
+</head>
+
+<body>
+<!-- NAVIGATION -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="#home"><span class="brand-mark">H</span>HASAN<span class="gradient-text"> AI</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#subjects">Subjects</a></li>
+        <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+        <li class="nav-item"><a class="nav-link" href="#quiz">Quiz</a></li>
+        <li class="nav-item"><a class="nav-link" href="#notes">My Notes</a></li>
+        <li class="nav-item"><button class="nav-link border-0 bg-transparent" type="button" data-bs-toggle="offcanvas" data-bs-target="#aiSidebar">AI Agent</button></li>
+        <li class="nav-item ms-lg-2"><a class="btn btn-sm btn-glow" href="#subjects">Start Learning <i class="bi bi-arrow-up-right"></i></a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="home">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <div class="eyebrow mb-4"><span class="live-dot"></span> YOUR PERSONAL LEARNING UNIVERSE</div>
+        <h1>Learn Beyond<br><span class="gradient-text">Limits.</span></h1>
+        <p class="hero-copy mt-4">Welcome to HASAN AI — your digital space for web development, programming, databases, computer studies and creative technology. Learn a topic, practise your skills and build something amazing.</p>
+        <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start mt-4">
+          <a href="#subjects" class="btn btn-glow">Explore Subjects <i class="bi bi-arrow-right ms-1"></i></a>
+          <button type="button" class="btn btn-outline-glow" data-bs-toggle="offcanvas" data-bs-target="#aiSidebar">Meet AI Assistant <i class="bi bi-stars ms-1"></i></button>
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-5 justify-content-center justify-content-lg-start">
+          <div><div class="fw-bold"><i class="bi bi-check-circle-fill text-info me-2"></i>Beginner Friendly</div><small class="text-muted-custom">Simple explanations</small></div>
+          <div><div class="fw-bold"><i class="bi bi-code-slash text-info me-2"></i>Practical Learning</div><small class="text-muted-custom">Examples and practice</small></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="ai-orb-wrap">
+          <div class="orbit-ring"></div>
+          <div class="ai-orb"><div class="ai-orb-inner">AI</div></div>
+        </div>
+        <p class="text-center eyebrow justify-content-center">ARTIFICIAL INTELLIGENCE</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stat-strip py-4">
+  <div class="container">
+    <div class="row text-center g-4">
+      <div class="col-6 col-md-3"><div class="stat-number" id="subjectCount">14+</div><div class="stat-label">Learning Topics</div></div>
+      <div class="col-6 col-md-3"><div class="stat-number">04</div><div class="stat-label">Learning Areas</div></div>
+      <div class="col-6 col-md-3"><div class="stat-number">01</div><div class="stat-label">Learning Hub</div></div>
+      <div class="col-6 col-md-3"><div class="stat-number"><i class="bi bi-infinity"></i></div><div class="stat-label">Room to Grow</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="section-kicker mb-3">ABOUT HASAN AI</div>
+        <h2 class="section-title">One Place.<br><span class="gradient-text">Many Skills.</span></h2>
+        <p class="section-subtitle mt-4">HASAN AI is a student learning hub created to organise important computer and programming subjects in one easy-to-use website. Explore lessons, review examples, take quizzes and save your own notes.</p>
+        <a href="#subjects" class="btn btn-glow mt-3">Discover the Library <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-6"><div class="glass-card"><div class="icon-box"><i class="bi bi-globe2"></i></div><h5>Web Design</h5><p class="card-description mb-0">Build responsive and modern websites.</p></div></div>
+          <div class="col-6"><div class="glass-card"><div class="icon-box"><i class="bi bi-terminal"></i></div><h5>Programming</h5><p class="card-description mb-0">Understand logic and write code.</p></div></div>
+          <div class="col-6"><div class="glass-card"><div class="icon-box"><i class="bi bi-database"></i></div><h5>Databases</h5><p class="card-description mb-0">Store, manage and query information.</p></div></div>
+          <div class="col-6"><div class="glass-card"><div class="icon-box"><i class="bi bi-pc-display"></i></div><h5>Computer Skills</h5><p class="card-description mb-0">Learn useful digital tools.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUBJECT LIBRARY -->
+<section class="section" id="subjects">
+  <div class="container">
+    <div class="text-center mb-4">
+      <div class="section-kicker mb-3">THE LEARNING LIBRARY</div>
+      <h2 class="section-title">Explore Your <span class="gradient-text">Subjects</span></h2>
+      <p class="section-subtitle mx-auto mt-3">Choose a topic to open its introduction, key concepts and a beginner example.</p>
+    </div>
+    <div class="search-panel">
+      <i class="bi bi-search align-self-center ms-2 text-info"></i>
+      <input id="subjectSearch" class="form-control" type="search" placeholder="Search HTML, JavaScript, MySQL, Excel...">
+      <button class="btn btn-glow btn-sm" id="clearSearch" type="button">Clear</button>
+    </div>
+    <div class="d-flex flex-wrap gap-2 justify-content-center mb-4" id="filters">
+      <button class="filter-btn active" data-filter="All">All Topics</button>
+      <button class="filter-btn" data-filter="Web Development">Web Development</button>
+      <button class="filter-btn" data-filter="Programming">Programming</button>
+      <button class="filter-btn" data-filter="Database">Database</button>
+      <button class="filter-btn" data-filter="Computer Skills">Computer Skills</button>
+    </div>
+    <div class="row g-4" id="subjectGrid"></div>
+    <p id="emptySubjects" class="text-center text-muted-custom mt-4 d-none">No matching subject found. Try another search.</p>
+
+    <div class="lesson-panel" id="lessonPanel">
+      <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start">
+        <div><div class="section-kicker">SUBJECT GUIDE</div><h3 id="lessonTitle" class="fw-bold mt-2"></h3></div>
+        <button class="btn btn-outline-glow btn-sm" id="closeLesson"><i class="bi bi-x-lg"></i> Close</button>
+      </div>
+      <p id="lessonIntro" class="mt-3"></p>
+      <h6 class="text-info mt-4">Key points</h6>
+      <ul id="lessonPoints"></ul>
+      <h6 class="text-info mt-4">Beginner example</h6>
+      <pre class="code-sample"><code id="lessonExample"></code></pre>
+      <button class="btn btn-glow btn-sm mt-2" id="markComplete"><i class="bi bi-check2-circle"></i> Mark as Studied</button>
+      <span id="lessonStatus" class="small text-info ms-2"></span>
+    </div>
+  </div>
+</section>
+
+<!-- LEARNING PATH -->
+<section class="section" id="path">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <div class="section-kicker mb-3">YOUR STUDY ROADMAP</div>
+        <h2 class="section-title">Build Skills <span class="gradient-text">Step by Step</span></h2>
+        <p class="section-subtitle mt-3">A simple suggested order for learning web development and computer skills. Your progress is saved in this browser.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="glass-card">
+          <div class="d-flex justify-content-between mb-2"><strong>My learning progress</strong><span class="text-info" id="progressText">0%</span></div>
+          <div class="progress-track mb-4"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+          <div id="progressList" class="d-grid gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section" id="projects">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-kicker mb-3">LEARN BY BUILDING</div>
+      <h2 class="section-title">Practice <span class="gradient-text">Projects</span></h2>
+      <p class="section-subtitle mx-auto mt-3">Turn your knowledge into small projects and build a portfolio of your work.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4"><div class="glass-card"><div class="icon-box"><i class="bi bi-person-workspace"></i></div><div class="project-tag">HTML • CSS • BOOTSTRAP</div><h5 class="fw-bold mt-2">Personal Portfolio</h5><p class="card-description">Create a personal profile with an introduction, skills, projects and contact section.</p><a href="#subjects" class="learn-link">Study web topics <i class="bi bi-arrow-right"></i></a></div></div>
+      <div class="col-md-6 col-lg-4"><div class="glass-card"><div class="icon-box"><i class="bi bi-play-btn"></i></div><div class="project-tag">HTML • CSS • JAVASCRIPT</div><h5 class="fw-bold mt-2">Anime Gallery</h5><p class="card-description">Build an anime gallery with cards, search, categories and a responsive navbar.</p><a href="#subjects" class="learn-link">Study web topics <i class="bi bi-arrow-right"></i></a></div></div>
+      <div class="col-md-6 col-lg-4"><div class="glass-card"><div class="icon-box"><i class="bi bi-database-check"></i></div><div class="project-tag">MYSQL • SQL</div><h5 class="fw-bold mt-2">Student Database</h5><p class="card-description">Plan a simple student database with tables, records and basic SQL queries.</p><a href="#subjects" class="learn-link">Study database topics <i class="bi bi-arrow-right"></i></a></div></div>
+      <div class="col-md-6 col-lg-4"><div class="glass-card"><div class="icon-box"><i class="bi bi-calculator"></i></div><div class="project-tag">JAVASCRIPT</div><h5 class="fw-bold mt-2">Calculator</h5><p class="card-description">Practise input handling, arithmetic operations, functions and button events.</p><a href="#subjects" class="learn-link">Study JavaScript <i class="bi bi-arrow-right"></i></a></div></div>
+      <div class="col-md-6 col-lg-4"><div class="glass-card"><div class="icon-box"><i class="bi bi-journal-richtext"></i></div><div class="project-tag">MS WORD • MS EXCEL</div><h5 class="fw-bold mt-2">Study Planner</h5><p class="card-description">Organise subjects, weekly tasks and study progress using office tools.</p><a href="#subjects" class="learn-link">Study computer skills <i class="bi bi-arrow-right"></i></a></div></div>
+      <div class="col-md-6 col-lg-4"><div class="glass-card"><div class="icon-box"><i class="bi bi-stars"></i></div><div class="project-tag">DESIGN • WEB</div><h5 class="fw-bold mt-2">AI Landing Page</h5><p class="card-description">Design a futuristic landing page with a hero section, feature cards and chat layout.</p><a href="#subjects" class="learn-link">Explore all topics <i class="bi bi-arrow-right"></i></a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="section" id="quiz">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-kicker mb-3">CHECK YOUR KNOWLEDGE</div>
+      <h2 class="section-title">Quick <span class="gradient-text">Quiz Zone</span></h2>
+      <p class="section-subtitle mx-auto mt-3">Try these beginner questions from your computer and programming subjects.</p>
+    </div>
+    <div class="quiz-wrap">
+      <div class="quiz-head d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><i class="bi bi-patch-question text-info me-2"></i><strong>HASAN AI Knowledge Check</strong></div>
+        <span class="pill" id="quizCounter">Question 1 / 10</span>
+      </div>
+      <div class="quiz-body">
+        <div class="progress-track mb-4"><div class="progress-fill" id="quizProgress" style="width:10%"></div></div>
+        <h5 class="fw-bold mb-4" id="quizQuestion">Loading question...</h5>
+        <div id="quizOptions"></div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+          <span id="quizFeedback" class="small text-muted-custom">Choose the best answer.</span>
+          <button class="btn btn-glow" id="quizNext" disabled>Next Question <i class="bi bi-arrow-right"></i></button>
+        </div>
+        <div id="quizFinal" class="text-center d-none py-4">
+          <div class="display-4 text-info"><i class="bi bi-trophy"></i></div>
+          <h3 class="fw-bold mt-3">Quiz Completed!</h3>
+          <p class="text-muted-custom" id="quizScore"></p>
+          <button class="btn btn-glow" id="quizRestart">Try Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTES -->
+<section class="section" id="notes">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-kicker mb-3">YOUR PERSONAL SPACE</div>
+      <h2 class="section-title">My Study <span class="gradient-text">Notes</span></h2>
+      <p class="section-subtitle mx-auto mt-3">Write reminders and short study notes. They are stored locally in this browser on this device.</p>
+    </div>
+    <div class="notes-wrap p-4">
+      <div class="row g-3">
+        <div class="col-md-4"><input id="noteTitle" class="form-control" placeholder="Note title"></div>
+        <div class="col-md-8"><textarea id="noteText" class="form-control" rows="2" placeholder="Write your study note..."></textarea></div>
+        <div class="col-12 d-flex justify-content-end"><button class="btn btn-glow" id="saveNote"><i class="bi bi-plus-lg"></i> Save Note</button></div>
+      </div>
+      <hr class="border-secondary my-4">
+      <div id="notesList" class="d-grid gap-3">
+        <p class="text-muted-custom text-center mb-0">Your saved notes will appear here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI CHAT SIDEBAR (CLOSED BY DEFAULT) -->
+<button class="btn btn-glow ai-sidebar-toggle" type="button"
+        data-bs-toggle="offcanvas" data-bs-target="#aiSidebar"
+        aria-controls="aiSidebar">
+  <i class="bi bi-stars me-2"></i> HASAN AI
+</button>
+
+<div class="offcanvas offcanvas-end ai-sidebar" tabindex="-1" id="aiSidebar"
+     aria-labelledby="aiSidebarLabel">
+  <div class="offcanvas-header chat-head">
+    <div class="d-flex align-items-center gap-3">
+      <div class="brand-mark mb-0"><i class="bi bi-stars"></i></div>
+      <div>
+        <strong id="aiSidebarLabel">HASAN AI Assistant</strong>
+        <div class="small text-muted-custom">Learning demo</div>
+      </div>
+    </div>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+            aria-label="Close"></button>
+  </div>
+  <div class="chat-body flex-grow-1" id="chatMessages">
+    <div class="chat-message bot">Assalam-o-Alaikum! I am HASAN AI. Ask me a beginner question about your computer subjects.</div>
+  </div>
+  <form class="chat-compose" id="chatForm">
+    <input id="chatInput" class="form-control" maxlength="500"
+           placeholder="Ask a question about your studies..." autocomplete="off" required>
+    <button class="btn btn-glow" type="submit" aria-label="Send message">
+      <i class="bi bi-send-fill"></i>
+    </button>
+  </form>
+  <div class="px-3 pb-3 text-center small text-muted-custom">
+    Offline demo assistant with sample answers — not a live ChatGPT connection.
+  </div>
+  <div class="px-3 pb-3 d-flex flex-wrap gap-2">
+    <button class="filter-btn prompt-btn" data-prompt="What is HTML?">What is HTML?</button>
+    <button class="filter-btn prompt-btn" data-prompt="Explain JavaScript arrays">JavaScript arrays</button>
+    <button class="filter-btn prompt-btn" data-prompt="What is a MySQL trigger?">MySQL triggers</button>
+    <button class="filter-btn prompt-btn" data-prompt="What is Bootstrap grid system?">Bootstrap grid</button>
+  </div>
+</div>
+
+<!-- EXTRA TOOLS -->
+<section class="section pt-0" id="tools">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-kicker mb-3">MORE TO EXPLORE</div>
+      <h2 class="section-title">Learning <span class="gradient-text">Toolkit</span></h2>
+    </div>
+    <div class="row g-3">
+      <div class="col-6 col-lg-3"><div class="tool-card"><i class="bi bi-filetype-html"></i><h6 class="mt-3 fw-bold">HTML Practice</h6><p class="small text-muted-custom mb-0">Review tags and page structure.</p></div></div>
+      <div class="col-6 col-lg-3"><div class="tool-card"><i class="bi bi-braces"></i><h6 class="mt-3 fw-bold">Code Concepts</h6><p class="small text-muted-custom mb-0">Understand variables and loops.</p></div></div>
+      <div class="col-6 col-lg-3"><div class="tool-card"><i class="bi bi-table"></i><h6 class="mt-3 fw-bold">Database Basics</h6><p class="small text-muted-custom mb-0">Learn tables and SQL commands.</p></div></div>
+      <div class="col-6 col-lg-3"><div class="tool-card"><i class="bi bi-lightbulb"></i><h6 class="mt-3 fw-bold">Study Tips</h6><p class="small text-muted-custom mb-0">Practise a little every day.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <a class="navbar-brand" href="#home"><span class="brand-mark">H</span>HASAN<span class="gradient-text"> AI</span></a>
+        <p class="text-muted-custom mt-3">A learning universe for programming, computer studies and creative technology.</p>
+      </div>
+      <div class="col-6 col-lg-2"><h6 class="fw-bold">Explore</h6><div class="d-grid gap-2 small"><a href="#about">About</a><a href="#subjects">Subjects</a><a href="#projects">Projects</a></div></div>
+      <div class="col-6 col-lg-2"><h6 class="fw-bold">Practice</h6><div class="d-grid gap-2 small"><a href="#quiz">Quiz Zone</a><a href="#notes">My Notes</a><a href="#ai">AI Assistant</a></div></div>
+      <div class="col-lg-3"><h6 class="fw-bold">Keep Learning</h6><p class="small text-muted-custom">Learn step by step. Practise with examples. Build your own projects.</p></div>
+    </div>
+    <hr class="border-secondary mt-4">
+    <div class="d-flex flex-wrap justify-content-between gap-2 small text-muted-custom"><span>© 2026 HASAN AI. Learning project.</span><span>Designed with Bootstrap 5.3.8</span></div>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop" aria-label="Back to top"><i class="bi bi-arrow-up"></i></button>
+<div class="toast-custom" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* =========================================================
+   HASAN AI - SINGLE FILE LEARNING WEBSITE
+   Subject library, filters, lesson panel, progress,
+   quiz, notes and demo assistant.
+========================================================= */
+
+const subjects = [
+  {
+    name: "HTML & HTML5", category: "Web Development", icon: "bi-filetype-html",
+    description: "Create the structure of web pages with elements and semantic tags.",
+    intro: "HTML stands for HyperText Markup Language. It is the standard markup language used to structure content on web pages. HTML5 introduced useful semantic elements and modern browser features.",
+    points: ["HTML document structure: doctype, html, head and body.", "Headings, paragraphs, links, images and lists.", "Tables and forms for organising and collecting information.", "Semantic tags such as header, nav, main, section and footer."],
+    example: "<!DOCTYPE html>\n<html>\n<head>\n  <title>My First Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n  <p>Welcome to my website.</p>\n</body>\n</html>"
+  },
+  {
+    name: "CSS", category: "Web Development", icon: "bi-palette",
+    description: "Style websites with colors, spacing, layouts and responsive design.",
+    intro: "CSS stands for Cascading Style Sheets. It controls how HTML elements look, including colors, fonts, spacing, borders, positioning and page layouts.",
+    points: ["Selectors target HTML elements.", "The box model includes content, padding, border and margin.", "Flexbox and Grid help create layouts.", "Media queries adapt a design to different screen sizes."],
+    example: "body {\n  background: #101020;\n  color: white;\n  font-family: Arial;\n}\n\nh1 {\n  color: #42d9ff;\n  text-align: center;\n}"
+  },
+  {
+    name: "JavaScript", category: "Programming", icon: "bi-filetype-js",
+    description: "Add interaction using variables, arrays, loops, functions and events.",
+    intro: "JavaScript is a programming language used to make web pages interactive. It can respond to clicks, validate forms, update page content and work with data.",
+    points: ["Variables can be declared with let and const.", "Data types include strings, numbers and booleans.", "Arrays store multiple values.", "Loops repeat instructions and functions organise reusable code.", "DOM methods can select and update HTML elements."],
+    example: "const numbers = [10, 20, 30, 40];\n\nnumbers.forEach((number, index) => {\n  console.log('Index:', index, 'Value:', number);\n});"
+  },
+  {
+    name: "Bootstrap 5", category: "Web Development", icon: "bi-bootstrap",
+    description: "Build responsive layouts with containers, rows, columns and components.",
+    intro: "Bootstrap is a front-end framework that provides ready-made CSS classes and JavaScript components. Its grid system helps create responsive layouts quickly.",
+    points: ["Use container or container-fluid for page layout.", "Rows contain columns such as col-md-4.", "Utility classes control spacing, colors and alignment.", "Components include navbar, cards, buttons, carousel and modal.", "Offcanvas creates a hidden side panel."],
+    example: '<div class="container">\n  <div class="row">\n    <div class="col-md-4">\n      <div class="card p-3">My Card</div>\n    </div>\n  </div>\n</div>'
+  },
+  {
+    name: "jQuery", category: "Programming", icon: "bi-code-square",
+    description: "Simplify element selection, events and basic page effects.",
+    intro: "jQuery is a JavaScript library designed to make common tasks easier, such as selecting elements, handling events and changing page content.",
+    points: ["The $ symbol is commonly used as the jQuery function.", "Selectors target elements using CSS-style syntax.", "on() attaches event handlers.", "hide(), show() and toggle() control visibility."],
+    example: '$(document).ready(function() {\n  $("#myButton").on("click", function() {\n    $("#message").toggle();\n  });\n});'
+  },
+  {
+    name: "MySQL", category: "Database", icon: "bi-database",
+    description: "Create databases and tables and manage records using SQL.",
+    intro: "MySQL is a relational database management system. It stores information in tables made of rows and columns. SQL is used to create, read, update and delete data.",
+    points: ["CREATE DATABASE makes a database.", "CREATE TABLE defines columns and data types.", "INSERT adds records.", "SELECT retrieves records.", "UPDATE changes records and DELETE removes records."],
+    example: "CREATE DATABASE school;\n\nCREATE TABLE students (\n  id INT PRIMARY KEY,\n  name VARCHAR(100)\n);\n\nSELECT * FROM students;"
+  },
+  {
+    name: "SQL Triggers", category: "Database", icon: "bi-lightning-charge",
+    description: "Understand automatic database actions linked to table events.",
+    intro: "A trigger is a stored database action that runs automatically when a specified event happens on a table, such as an INSERT, UPDATE or DELETE operation.",
+    points: ["Triggers are associated with a table.", "BEFORE triggers run before the event.", "AFTER triggers run after the event.", "Triggers can help enforce rules or record changes.", "Use them carefully because they run automatically."],
+    example: "CREATE TRIGGER before_student_insert\nBEFORE INSERT ON students\nFOR EACH ROW\nSET NEW.name = TRIM(NEW.name);"
+  },
+  {
+    name: "Computer Basics", category: "Computer Skills", icon: "bi-pc-display",
+    description: "Learn hardware, software, input, output, memory and operating systems.",
+    intro: "A computer is an electronic device that accepts data, processes it according to instructions, stores information and produces output.",
+    points: ["Hardware means physical computer components.", "Software means programs and instructions.", "Input devices include keyboard and mouse.", "Output devices include monitor and printer.", "An operating system manages computer resources."],
+    example: "Input  →  Processing  →  Output\n\nKeyboard → Computer → Monitor\nMouse    → CPU      → Printer"
+  },
+  {
+    name: "MS Word", category: "Computer Skills", icon: "bi-file-earmark-word",
+    description: "Create and format documents, tables, images and page layouts.",
+    intro: "Microsoft Word is a word-processing application used to create, edit and format documents such as letters, reports, assignments and CVs.",
+    points: ["Use font tools to format text.", "Paragraph tools control alignment and spacing.", "Insert tables, pictures and shapes.", "Page Layout controls margins and orientation.", "Save documents in formats such as DOCX and PDF."],
+    example: "Useful Word tasks:\n1. Create a new document\n2. Add a heading\n3. Format paragraphs\n4. Insert a table\n5. Save your document"
+  },
+  {
+    name: "MS Excel", category: "Computer Skills", icon: "bi-file-earmark-spreadsheet",
+    description: "Organise data using cells, formulas, functions and charts.",
+    intro: "Microsoft Excel is a spreadsheet application. It organises data in rows and columns and can calculate results using formulas and functions.",
+    points: ["A cell is the intersection of a row and column.", "Formulas usually begin with an equals sign.", "SUM adds values and AVERAGE calculates the mean.", "Charts help present data visually.", "Sort and Filter help organise information."],
+    example: "A1 = 10\nA2 = 20\nA3 = 30\n\n=SUM(A1:A3)\n=AVERAGE(A1:A3)"
+  },
+  {
+    name: "Web Development", category: "Web Development", icon: "bi-window",
+    description: "Combine HTML, CSS, JavaScript and frameworks to build websites.",
+    intro: "Web development is the process of creating websites and web applications. Front-end development focuses on what users see and interact with.",
+    points: ["HTML provides structure.", "CSS provides visual design.", "JavaScript adds interaction.", "Frameworks and libraries speed up development.", "Testing helps websites work across devices and browsers."],
+    example: "HTML  = Structure\nCSS   = Design\nJS    = Interaction\n\nTogether = Interactive Website"
+  },
+  {
+    name: "Artificial Intelligence", category: "Programming", icon: "bi-robot",
+    description: "Explore AI systems, language models and responsible AI use.",
+    intro: "Artificial Intelligence is a field of computing that develops systems able to perform tasks such as recognising patterns, understanding language and generating useful responses.",
+    points: ["AI is a broad field of computer science.", "Machine learning finds patterns in data.", "Language models work with text.", "AI output can be incorrect, so verify important information.", "Use AI responsibly and protect private information."],
+    example: "Question → AI Model → Generated Response\n\nAI can assist with learning, writing,\nexplaining concepts and brainstorming."
+  },
+  {
+    name: "Computer Networks", category: "Computer Skills", icon: "bi-router",
+    description: "Understand network types, devices and internet basics.",
+    intro: "A computer network connects devices so they can communicate and share resources. Networks can be small, such as a home LAN, or large, such as the internet.",
+    points: ["LAN covers a limited local area.", "WAN connects networks over larger distances.", "A router forwards data between networks.", "IP addresses identify devices on a network.", "The internet is a global network of networks."],
+    example: "Computer A ─┐\nComputer B ─┼─ Router ─ Internet\nPhone     ─┘"
+  },
+  {
+    name: "Cyber Safety", category: "Computer Skills", icon: "bi-shield-check",
+    description: "Learn privacy, strong passwords and safe online habits.",
+    intro: "Cyber safety means using computers, websites and online services in ways that protect your information and accounts.",
+    points: ["Use unique passwords and a password manager.", "Turn on multi-factor authentication when available.", "Do not share passwords or private codes.", "Check links before opening them.", "Ask a trusted adult if an online situation feels unsafe."],
+    example: "Pause → Check the sender → Check the link\n→ Protect your personal information"
+  }
+];
+
+const subjectGrid = document.getElementById("subjectGrid");
+const subjectSearch = document.getElementById("subjectSearch");
+const emptySubjects = document.getElementById("emptySubjects");
+let currentFilter = "All";
+let currentLesson = null;
+let completedSubjects = JSON.parse(localStorage.getItem("hasanCompleted") || "[]");
+
+function renderSubjects() {
+  const query = subjectSearch.value.trim().toLowerCase();
+  const filtered = subjects.filter(subject => {
+    const matchesFilter = currentFilter === "All" || subject.category === currentFilter;
+    const matchesQuery = (subject.name + " " + subject.category + " " + subject.description).toLowerCase().includes(query);
+    return matchesFilter && matchesQuery;
+  });
+
+  subjectGrid.innerHTML = filtered.map(subject => `
+    <div class="col-md-6 col-lg-4">
+      <article class="glass-card subject-card" tabindex="0" role="button" data-subject="${subject.name.replace(/"/g, "&quot;")}">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="icon-box"><i class="bi ${subject.icon}"></i></div>
+          ${completedSubjects.includes(subject.name) ? '<span class="pill"><i class="bi bi-check2"></i> Studied</span>' : ""}
+        </div>
+        <span class="pill">${subject.category}</span>
+        <h5 class="mt-3">${subject.name}</h5>
+        <p class="card-description">${subject.description}</p>
+        <span class="learn-link">Open Lesson <i class="bi bi-arrow-right"></i></span>
+      </article>
+    </div>
+  `).join("");
+
+  emptySubjects.classList.toggle("d-none", filtered.length !== 0);
+}
+
+function openLesson(name) {
+  const subject = subjects.find(item => item.name === name);
+  if (!subject) return;
+  currentLesson = subject;
+  document.getElementById("lessonTitle").textContent = subject.name;
+  document.getElementById("lessonIntro").textContent = subject.intro;
+  document.getElementById("lessonPoints").innerHTML = subject.points.map(point => `<li>${point}</li>`).join("");
+  document.getElementById("lessonExample").textContent = subject.example;
+  document.getElementById("lessonStatus").textContent = completedSubjects.includes(name) ? "Already marked as studied." : "";
+  document.getElementById("lessonPanel").classList.add("show");
+  document.getElementById("lessonPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+subjectGrid.addEventListener("click", event => {
+  const card = event.target.closest("[data-subject]");
+  if (card) openLesson(card.dataset.subject);
+});
+subjectGrid.addEventListener("keydown", event => {
+  if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-subject]")) {
+    event.preventDefault();
+    openLesson(event.target.dataset.subject);
+  }
+});
+subjectSearch.addEventListener("input", renderSubjects);
+document.getElementById("clearSearch").addEventListener("click", () => {
+  subjectSearch.value = "";
+  currentFilter = "All";
+  document.querySelectorAll(".filter-btn[data-filter]").forEach(btn => btn.classList.toggle("active", btn.dataset.filter === "All"));
+  renderSubjects();
+});
+document.getElementById("filters").addEventListener("click", event => {
+  const button = event.target.closest("[data-filter]");
+  if (!button) return;
+  currentFilter = button.dataset.filter;
+  document.querySelectorAll(".filter-btn[data-filter]").forEach(btn => btn.classList.toggle("active", btn === button));
+  renderSubjects();
+});
+document.getElementById("closeLesson").addEventListener("click", () => {
+  document.getElementById("lessonPanel").classList.remove("show");
+});
+document.getElementById("markComplete").addEventListener("click", () => {
+  if (!currentLesson) return;
+  if (!completedSubjects.includes(currentLesson.name)) completedSubjects.push(currentLesson.name);
+  localStorage.setItem("hasanCompleted", JSON.stringify(completedSubjects));
+  document.getElementById("lessonStatus").textContent = "Saved to your progress!";
+  renderSubjects();
+  renderProgress();
+  showToast("Subject marked as studied.");
+});
+
+function renderProgress() {
+  const percentage = Math.round((completedSubjects.length / subjects.length) * 100);
+  document.getElementById("progressText").textContent = percentage + "%";
+  document.getElementById("progressBar").style.width = percentage + "%";
+  document.getElementById("progressList").innerHTML = subjects.slice(0, 6).map(subject => {
+    const done = completedSubjects.includes(subject.name);
+    return `<div class="d-flex align-items-center justify-content-between gap-3">
+      <span class="small">${subject.name}</span>
+      <span class="small ${done ? "text-success" : "text-muted-custom"}">${done ? '<i class="bi bi-check-circle-fill"></i> Studied' : "Not started"}</span>
+    </div>`;
+  }).join("");
+}
+
+const quizQuestions = [
+  { q: "What does HTML stand for?", options: ["HyperText Markup Language", "HighText Machine Language", "Home Tool Markup Language", "Hyper Transfer Main Link"], answer: 0, explain: "HTML stands for HyperText Markup Language." },
+  { q: "Which language is used to style a webpage?", options: ["SQL", "CSS", "Python", "HTML"], answer: 1, explain: "CSS controls colors, spacing, layout and visual appearance." },
+  { q: "Which keyword declares a block-scoped variable that can be reassigned?", options: ["const", "fixed", "let", "static"], answer: 2, explain: "let declares a block-scoped variable that can be reassigned." },
+  { q: "Which Bootstrap class creates a responsive grid column?", options: [".column", ".col-md-4", ".grid-4", ".container-row"], answer: 1, explain: "Bootstrap uses the row and col-* grid classes." },
+  { q: "Which SQL command retrieves records?", options: ["SELECT", "UPDATE", "DROP", "INSERT"], answer: 0, explain: "SELECT retrieves data from database tables." },
+  { q: "What is a SQL trigger?", options: ["A page heading", "A database action that runs automatically on an event", "A CSS selector", "A spreadsheet formula"], answer: 1, explain: "A trigger runs automatically when its configured table event occurs." },
+  { q: "Which tag is used for a paragraph in HTML?", options: ["<h1>", "<img>", "<p>", "<table>"], answer: 2, explain: "The p element represents a paragraph." },
+  { q: "What does MS Excel mainly work with?", options: ["Spreadsheets", "Video timelines", "Web servers", "Audio tracks"], answer: 0, explain: "Excel organises data in worksheets made of rows and columns." },
+  { q: "Which jQuery method attaches an event handler?", options: ["attachNow()", "on()", "listenTo()", "eventAdd()"], answer: 1, explain: "The jQuery on() method attaches event handlers." },
+  { q: "Which device is commonly used to input text?", options: ["Monitor", "Printer", "Keyboard", "Speaker"], answer: 2, explain: "A keyboard is an input device used to enter text." }
+];
+
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function renderQuiz() {
+  const question = quizQuestions[quizIndex];
+  document.getElementById("quizQuestion").textContent = question.q;
+  document.getElementById("quizCounter").textContent = `Question ${quizIndex + 1} / ${quizQuestions.length}`;
+  document.getElementById("quizProgress").style.width = `${((quizIndex + 1) / quizQuestions.length) * 100}%`;
+  document.getElementById("quizFeedback").textContent = "Choose the best answer.";
+  document.getElementById("quizNext").disabled = true;
+  document.getElementById("quizOptions").innerHTML = "";
+  document.getElementById("quizFinal").classList.add("d-none");
+  document.getElementById("quizQuestion").classList.remove("d-none");
+  document.getElementById("quizOptions").classList.remove("d-none");
+  quizAnswered = false;
+
+  question.options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.className = "quiz-option";
+    button.type = "button";
+    button.textContent = option;
+    button.addEventListener("click", () => selectQuizAnswer(index));
+    document.getElementById("quizOptions").appendChild(button);
+  });
+}
+
+function selectQuizAnswer(selected) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const question = quizQuestions[quizIndex];
+  const buttons = [...document.querySelectorAll(".quiz-option")];
+  buttons.forEach((button, index) => {
+    button.disabled = true;
+    if (index === question.answer) button.classList.add("correct");
+    if (index === selected && selected !== question.answer) button.classList.add("wrong");
+  });
+
+  if (selected === question.answer) {
+    quizScore++;
+    document.getElementById("quizFeedback").textContent = "Correct! " + question.explain;
+  } else {
+    document.getElementById("quizFeedback").textContent = "Not quite. " + question.explain;
+  }
+  document.getElementById("quizNext").disabled = false;
+  document.getElementById("quizNext").innerHTML = quizIndex === quizQuestions.length - 1 ? 'See Result <i class="bi bi-trophy"></i>' : 'Next Question <i class="bi bi-arrow-right"></i>';
+}
+
+document.getElementById("quizNext").addEventListener("click", () => {
+  if (!quizAnswered) return;
+  if (quizIndex < quizQuestions.length - 1) {
+    quizIndex++;
+    renderQuiz();
+  } else {
+    document.getElementById("quizQuestion").classList.add("d-none");
+    document.getElementById("quizOptions").classList.add("d-none");
+    document.getElementById("quizFeedback").textContent = "";
+    document.getElementById("quizNext").classList.add("d-none");
+    document.getElementById("quizFinal").classList.remove("d-none");
+    document.getElementById("quizScore").textContent = `You scored ${quizScore} out of ${quizQuestions.length}. ${quizScore >= 8 ? "Excellent work!" : "Good effort — practise and try again!"}`;
+  }
+});
+document.getElementById("quizRestart").addEventListener("click", () => {
+  quizIndex = 0;
+  quizScore = 0;
+  document.getElementById("quizNext").classList.remove("d-none");
+  renderQuiz();
+});
+
+const notesKey = "hasanAiStudyNotes";
+function loadNotes() {
+  const notes = JSON.parse(localStorage.getItem(notesKey) || "[]");
+  const list = document.getElementById("notesList");
+  if (!notes.length) {
+    list.innerHTML = '<p class="text-muted-custom text-center mb-0">Your saved notes will appear here.</p>';
+    return;
+  }
+  list.innerHTML = notes.map((note, index) => `
+    <div class="note-item">
+      <div class="d-flex justify-content-between align-items-center gap-3">
+        <strong>${escapeHTML(note.title)}</strong>
+        <button class="btn btn-sm btn-outline-danger delete-note" data-index="${index}" aria-label="Delete note"><i class="bi bi-trash"></i></button>
+      </div>
+      <p>${escapeHTML(note.text)}</p>
+    </div>
+  `).join("");
+}
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[character]));
+}
+document.getElementById("saveNote").addEventListener("click", () => {
+  const title = document.getElementById("noteTitle").value.trim();
+  const text = document.getElementById("noteText").value.trim();
+  if (!title || !text) {
+    showToast("Please enter both a title and a note.");
+    return;
+  }
+  const notes = JSON.parse(localStorage.getItem(notesKey) || "[]");
+  notes.unshift({ title, text, date: new Date().toLocaleDateString() });
+  localStorage.setItem(notesKey, JSON.stringify(notes));
+  document.getElementById("noteTitle").value = "";
+  document.getElementById("noteText").value = "";
+  loadNotes();
+  showToast("Your note has been saved in this browser.");
+});
+document.getElementById("notesList").addEventListener("click", event => {
+  const button = event.target.closest(".delete-note");
+  if (!button) return;
+  const notes = JSON.parse(localStorage.getItem(notesKey) || "[]");
+  notes.splice(Number(button.dataset.index), 1);
+  localStorage.setItem(notesKey, JSON.stringify(notes));
+  loadNotes();
+  showToast("Note deleted.");
+});
+
+const answerBank = [
+  { keys: ["html", "html5"], answer: "HTML stands for HyperText Markup Language. It gives a webpage its structure using headings, paragraphs, links, images, tables and forms. HTML5 also includes semantic elements such as header, nav, main and footer." },
+  { keys: ["css"], answer: "CSS stands for Cascading Style Sheets. It styles HTML pages. Common topics include selectors, colors, fonts, margin, padding, borders, Flexbox, Grid and responsive media queries." },
+  { keys: ["javascript", " js", "array", "loop", "variable", "function"], answer: "JavaScript makes webpages interactive. Important beginner topics are variables (let and const), data types, arrays, if/else conditions, loops, functions, events and DOM manipulation." },
+  { keys: ["bootstrap", "offcanvas", "carousel", "container", "row", "col-md"], answer: "Bootstrap is a front-end framework. Its grid system uses a container, row and columns. It also provides ready-made navbar, cards, buttons, carousel, modal and offcanvas components." },
+  { keys: ["jquery"], answer: "jQuery is a JavaScript library. It makes selecting HTML elements and handling events easier. For example: $('#myButton').on('click', function(){ $('#message').toggle(); });" },
+  { keys: ["mysql", "sql", "database", "select", "insert", "update"], answer: "MySQL is a relational database system. SQL commands include CREATE to make objects, INSERT to add records, SELECT to read records, UPDATE to change records and DELETE to remove records." },
+  { keys: ["trigger"], answer: "A SQL trigger is a database action that runs automatically when a configured event occurs, such as INSERT, UPDATE or DELETE. Triggers can run BEFORE or AFTER the event." },
+  { keys: ["word", "ms word"], answer: "MS Word is a word-processing application. You can create documents, format headings and paragraphs, insert tables and pictures, set page margins and save files as DOCX or PDF." },
+  { keys: ["excel", "ms excel", "formula", "sum"], answer: "MS Excel is a spreadsheet program. It uses rows, columns and cells. Formulas begin with =. Examples: =SUM(A1:A5) adds values and =AVERAGE(A1:A5) calculates their average." },
+  { keys: ["computer", "hardware", "software", "input", "output"], answer: "A computer accepts input, processes data, stores information and produces output. Hardware means physical parts. Software means programs. A keyboard is an input device and a monitor is an output device." },
+  { keys: ["ai", "artificial intelligence"], answer: "Artificial Intelligence is a field of computing that builds systems able to perform tasks such as recognising patterns, understanding language and generating content. AI answers can be wrong, so verify important information." },
+  { keys: ["network", "internet", "router"], answer: "A computer network connects devices so they can share information. A LAN covers a small local area. A router forwards data between networks. The internet connects networks around the world." },
+  { keys: ["who are you", "your name"], answer: "I am HASAN AI, the demo learning assistant on this website. I can share basic explanations about computer and programming subjects." },
+  { keys: ["hello", "hi", "assalam"], answer: "Wa Alaikum Assalam! Welcome to HASAN AI. Ask me about HTML, CSS, JavaScript, Bootstrap, jQuery, MySQL or computer studies." }
+];
+
+function getDemoAnswer(message) {
+  const normalized = message.toLowerCase();
+  const match = answerBank.find(item => item.keys.some(key => normalized.includes(key)));
+  if (match) return match.answer;
+  return "Good question! I am currently an offline demo assistant, so my answers are limited to prepared study topics. Try asking about HTML, CSS, JavaScript, Bootstrap, jQuery, MySQL, SQL triggers, MS Word or Excel.";
+}
+function addChatMessage(text, type) {
+  const message = document.createElement("div");
+  message.className = "chat-message " + type;
+  message.textContent = text;
+  document.getElementById("chatMessages").appendChild(message);
+  const body = document.getElementById("chatMessages");
+  body.scrollTop = body.scrollHeight;
+}
+document.getElementById("chatForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = document.getElementById("chatInput");
+  const message = input.value.trim();
+  if (!message) return;
+  addChatMessage(message, "user");
+  input.value = "";
+  const thinking = document.createElement("div");
+  thinking.className = "chat-message bot";
+  thinking.textContent = "HASAN AI is preparing an answer...";
+  document.getElementById("chatMessages").appendChild(thinking);
+  setTimeout(() => {
+    thinking.textContent = getDemoAnswer(message);
+    const body = document.getElementById("chatMessages");
+    body.scrollTop = body.scrollHeight;
+  }, 450);
+});
+document.querySelectorAll(".prompt-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    document.getElementById("chatInput").value = button.dataset.prompt;
+    document.getElementById("chatForm").requestSubmit();
+  });
+});
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"), 2400);
+}
+
+const backTop = document.getElementById("backTop");
+window.addEventListener("scroll", () => {
+  backTop.classList.toggle("show", window.scrollY > 500);
+});
+backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+// Highlight the current navigation section while scrolling.
+const sections = [...document.querySelectorAll("header[id], section[id]")];
+const navLinks = [...document.querySelectorAll(".navbar .nav-link")];
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id));
+      }
+    });
+  }, { rootMargin: "-35% 0px -55% 0px" });
+  sections.forEach(section => observer.observe(section));
+}
+
+// Initial rendering
+renderSubjects();
+renderProgress();
+renderQuiz();
+loadNotes();
+</script>
+</body>
+</html>
